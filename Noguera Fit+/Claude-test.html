@@ -1205,7 +1205,7 @@
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header"><div class="modal-title">Edit past day</div><button class="btn-close" onclick="closePastEditSheet(true)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
             <div id="pe-date-label" style="font-size:14px; font-weight:700; color:var(--ios-blue); margin-bottom:6px;"></div>
-            <div style="font-size:13px; color:#8E8E93; font-weight:600; margin-bottom:14px;">Fix this day here. Changes save to this day only. Past days can only be edited within the last 3 days.</div>
+            <div style="font-size:13px; color:#8E8E93; font-weight:600; margin-bottom:14px;">Fix this day here. Changes save to this day only. Past days can only be edited within the last 10 days.</div>
             <div class="history-title">Exercises</div>
             <div id="pe-list" style="overflow-y:auto; flex:1;"></div>
             <div class="score-row" style="margin-top:6px;"><span class="score-label">Habits</span><span class="score-val" id="pe-habits">-</span></div>
@@ -1811,7 +1811,7 @@
         updateStatsView();
     }
 
-    const PAST_EDIT_WINDOW_DAYS = 3;
+    const PAST_EDIT_WINDOW_DAYS = 10;
     function pastEditDaysAgo() {
         const today = new Date(); today.setHours(12,0,0,0);
         const view = new Date(viewingDateStr + 'T12:00:00');
@@ -1822,7 +1822,7 @@
         return d >= 1 && d <= PAST_EDIT_WINDOW_DAYS;
     }
     function enablePastEdit() {
-        if (!canEditPastDay()) { alert('Past days can only be edited within the last 3 days. Older days are view only.'); return; }
+        if (!canEditPastDay()) { alert('Past days can only be edited within the last 10 days. Older days are view only.'); return; }
         isEditingPast = true;
         // Remove read-only masks
         document.getElementById('workout-content-area').classList.remove('read-only-mask');
@@ -2843,7 +2843,7 @@
         const editBtn = document.getElementById('cal-edit-btn');
         const todayBtn = document.getElementById('cal-today-btn');
         if (isPastMode) {
-            note.innerText = isEditingPast ? 'Editing this day in the pop-up above.' : (canEditPastDay() ? 'This is a past day. Tap Edit this day to fix it right here.' : 'This is a past day. It is view only; past days can only be edited within the last 3 days.');
+            note.innerText = isEditingPast ? 'Editing this day in the pop-up above.' : (canEditPastDay() ? 'This is a past day. Tap Edit this day to fix it right here.' : 'This is a past day. It is view only; past days can only be edited within the last 10 days.');
             editBtn.style.display = canEditPastDay() ? 'block' : 'none';
             todayBtn.style.display = 'flex';
         } else {
@@ -2868,7 +2868,7 @@
     function openPastEditSheet() {
         if (!currentUser) { alert('Please select who you are first by clicking "Select athlete" at the top.'); return; }
         if (!isPastMode) { goToToday(); return; }
-        if (!canEditPastDay()) { alert('Past days can only be edited within the last 3 days. Older days are view only.'); return; }
+        if (!canEditPastDay()) { alert('Past days can only be edited within the last 10 days. Older days are view only.'); return; }
         pastEditSnapshot = JSON.parse(JSON.stringify({ log: dailyLog || [], habits: habitsData }));
         isEditingPast = true;
         const sel = document.getElementById('pe-add-select');
