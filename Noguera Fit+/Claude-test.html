@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>NogueraFit - Claude Test</title>
     
     <link rel="apple-touch-icon" href="images/icon.png">
@@ -46,6 +46,19 @@
             height: 100%;
             overflow: hidden;
             overscroll-behavior: none;
+        }
+
+        /* --- V4.2: SAFARI BOTTOM BAR FILL ---
+           Safari tints the area behind its bottom toolbar (and the home
+           indicator strip) from the root background. A plain #F2F2F7 root
+           made that strip read as a grey band over/behind the footer.
+           Split the root background: app grey on the top half, footer
+           white on the bottom half, so the background fills behind the
+           Safari UI in the footer's color. With viewport-fit=cover the
+           footer's own safe-area padding also fills that strip. */
+        html {
+            background: linear-gradient(to bottom, #F2F2F7 0%, #F2F2F7 50%, #FFFFFF 50%, #FFFFFF 100%);
+            background-color: #FFFFFF;
         }
 
         body {
