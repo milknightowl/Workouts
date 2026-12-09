@@ -37,6 +37,17 @@
 
         * { box-sizing: border-box; }
 
+        /* --- V4.1: OVERSCROLL / RUBBER-BAND LOCK ---
+           The page content scrolls inside .app-content, its own fixed
+           scroll container. html/body never scroll, so the iOS rubber-band
+           overscroll has nothing to grab and the fixed footer tab bar
+           (a body-level sibling, outside the scroller) stays locked. */
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #F2F2F7;
@@ -47,11 +58,16 @@
         }
 
         .app-content {
+            position: fixed;
+            inset: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: none;
             padding: 15px;
             max-width: 600px;
             margin: 0 auto;
             padding-bottom: 120px;
-            overflow-x: hidden;
         }
 
         /* --- HEADER --- */
@@ -369,6 +385,9 @@
         .stat-label { font-size: 10px; color: var(--text-light); margin-top: 4px; font-weight: 600; text-transform: uppercase; }
         .progress-ring-wrap { position: relative; width: 80px; height: 80px; margin: 0 auto 6px; }
         .progress-ring-wrap .stat-val-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: var(--ios-blue); }
+        /* V4.1: each ring number takes its own ring's color. Days ring is
+           #007AFF (the overlay default above). Workouts ring is #34C759. */
+        #stat-workouts-left { color: #34C759; }
         .ring-bg { fill: none; stroke: #E5E5EA; stroke-width: 6; }
         .ring-fill { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 220; transition: stroke-dashoffset 1.2s cubic-bezier(0.34,1,0.64,1); transform: rotate(-90deg); transform-origin: 50% 50%; }
 
@@ -421,10 +440,15 @@
         .cal-action-btn.today-btn { background: var(--ios-blue); color: white; }
         .cal-day.today .day-num { text-decoration: underline; text-underline-offset: 3px; }
 
-        .wrapped-banner { background: linear-gradient(135deg, #AF52DE, #FF9500); color: white; border-radius: 20px; padding: 16px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 8px 25px rgba(175,82,222,0.25); position: relative; }
-        .wrapped-banner-title { font-size: 17px; font-weight: 800; }
+        .wrapped-banner { background: linear-gradient(135deg, #AF52DE, #FF9500); color: white; border-radius: 20px; padding: 16px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 8px 25px rgba(175,82,222,0.25); position: relative; max-width: 100%; overflow: hidden; }
+        .wrapped-banner-text { flex: 1 1 auto; min-width: 0; }
+        .wrapped-banner-title { font-size: 17px; font-weight: 800; overflow-wrap: break-word; }
         .wrapped-banner-sub { font-size: 12px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
         .wrapped-banner-btn { background: white; color: #AF52DE; border: none; padding: 10px 14px; border-radius: 14px; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+        @media (max-width: 380px) {
+            .wrapped-banner { flex-wrap: wrap; }
+            .wrapped-banner-text { flex: 1 1 100%; }
+        }
         .wrapped-dismiss { position: absolute; top: 8px; right: 10px; background: none; border: none; color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 800; cursor: pointer; padding: 4px; }
                         .wrapped-slide { flex: 0 0 88%; scroll-snap-align: center; min-height: 300px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
         .wrapped-big { font-size: 44px; font-weight: 900; color: var(--ios-blue); line-height: 1.05; letter-spacing: -1px; margin: 10px 0; word-break: break-word; }
@@ -434,7 +458,18 @@
         .wrapped-super-row:last-child { border-bottom: none; }
 
         .day-view-exercise { background: white; padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-        .day-view-meta { font-size: 12px; color: var(--ios-blue); font-weight: 700; white-space: nowrap; margin-left: 10px; }
+        .day-view-exercise > span:first-child { min-width: 0; overflow-wrap: break-word; }
+        .day-view-meta { font-size: 12px; color: var(--ios-blue); font-weight: 700; white-space: nowrap; margin-left: 10px; flex-shrink: 0; }
+        /* V4.1: day view habits. The old one-line summary ("Water 8/8 ·
+           Veggies 5/5 · Fruits 5/5 · Snacks 2/2") is wider than the score
+           row at phone widths and squeezed out of the card. Now the row
+           wraps and each habit is its own chip; chips wrap as units. */
+        .score-val { min-width: 0; overflow-wrap: break-word; }
+        .score-label { min-width: 0; }
+        .day-habits-row { flex-wrap: wrap; row-gap: 8px; }
+        .day-habit-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; min-width: 0; max-width: 100%; font-size: 12px; font-weight: 600; color: #8E8E93; }
+        .day-habit-chip { background: #F2F2F7; border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 700; color: #3A3A3C; white-space: nowrap; }
+        .day-habit-chip b { color: var(--ios-blue); }
 
         /* --- V4: CUSTOM ICONS --- */
         .ic { display: inline-block; vertical-align: -0.18em; flex-shrink: 0; }
@@ -447,7 +482,7 @@
         .custom-add-btn { display: inline-flex; align-items: center; justify-content: center; }
         .hist-check { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(52,199,89,0.15); color: var(--ios-green); margin-right: 8px; vertical-align: middle; }
         .onboarding-logo .ic, .splash-avatar .ic { color: white; }
-        .wrapped-banner-title { display: flex; align-items: center; gap: 8px; }
+        .wrapped-banner-title .ic { vertical-align: -0.22em; margin-right: 7px; }
         .wrapped-share-btn { background: rgba(255,255,255,0.22); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 
         /* --- V4: WRAPPED FULL-SCREEN STORY PLAYER --- */
@@ -472,6 +507,10 @@
         .w-super-row:last-child { border-bottom: none; }
         .w-super-row .w-sr-label { display: inline-flex; align-items: center; gap: 8px; opacity: 0.92; }
         .w-habit-row { display: flex; gap: 16px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+        .w-honorable { margin-top: 24px; width: 100%; max-width: 300px; }
+        .w-honorable-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.4px; opacity: 0.85; margin-bottom: 8px; }
+        .w-mention-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,0.25); font-size: 15px; text-align: left; }
+        .w-mention-row:last-child { border-bottom: none; }
         .w-habit-chip { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.14); border-radius: 16px; padding: 12px 14px; min-width: 64px; }
         .w-btn { margin-top: 26px; background: white; color: #1C1C1E; border: none; padding: 15px 26px; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; }
         .w-btn.ghost { background: rgba(255,255,255,0.18); color: white; margin-top: 12px; }
@@ -508,6 +547,10 @@
         .ch-num-chip { border: none; background: #EFEFF4; color: #1C1C1E; font-size: 13.5px; font-weight: 700; padding: 7px 0; border-radius: 999px; cursor: pointer; font-family: inherit; min-width: 42px; flex: 1; }
         .ch-num-chip.active { background: var(--ios-blue); color: white; }
         .ch-main-tag { font-size: 10.5px; font-weight: 800; color: var(--ios-blue); background: rgba(0,122,255,0.12); padding: 2px 7px; border-radius: 999px; }
+        .ch-stepper { display: flex; align-items: center; gap: 12px; }
+        .ch-step-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: #EFEFF4; color: var(--ios-blue); font-size: 20px; font-weight: 800; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+        .ch-step-val { font-size: 16px; font-weight: 800; min-width: 86px; text-align: center; }
+        .ch-date-input { width: 100%; margin-top: 10px; padding: 11px 12px; border: 2px solid #E9E9EE; border-radius: 12px; font-size: 15px; font-weight: 600; font-family: inherit; color: #1C1C1E; background: white; }
         .ch-end-btn { width: 100%; background: none; border: none; color: #FF3B30; font-size: 14px; font-weight: 700; padding: 12px; cursor: pointer; font-family: inherit; }
         .ch-note { font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin-top: 6px; }
         /* --- V4.2: YEAR AT A GLANCE GRID --- */
@@ -515,15 +558,37 @@
         .year-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
         .year-title { font-size: 15px; font-weight: 800; display: inline-flex; align-items: center; gap: 7px; }
         .year-count { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
-        .year-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+        /* V4.1: standardized year grid. ONE fixed cell size (10px) and ONE
+           fixed gap (3px) for every day cell in every month. Each month is a
+           strict 7-column weekday grid, so every month block is exactly
+           88px wide (7 x 10px + 6 x 3px) no matter the month length or
+           starting weekday; blanks pad the first week. */
+        .year-months { display: grid; grid-template-columns: repeat(3, 88px); justify-content: space-between; gap: 14px 0; }
         .year-month-label { font-size: 10.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; letter-spacing: 0.3px; }
-        .year-month-grid { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 2.5px; }
-        .yg-cell { aspect-ratio: 1; border-radius: 2.5px; background: #E9E9EE; border: none; padding: 0; cursor: pointer; }
+        .year-month-grid { display: grid; grid-template-columns: repeat(7, 10px); grid-auto-rows: 10px; gap: 3px; }
+        .yg-cell { width: 10px; height: 10px; border-radius: 2.5px; background: #E9E9EE; border: none; padding: 0; cursor: pointer; }
         .yg-cell.active { background: #34C759; }
         .yg-cell.future { background: transparent; box-shadow: inset 0 0 0 1px #EFEFF4; cursor: default; }
         .yg-cell.blank { background: transparent; cursor: default; }
         .yg-cell.inwin { box-shadow: inset 0 0 0 1.5px rgba(88,86,214,0.65); }
-        .yg-cell.today { box-shadow: inset 0 0 0 2px var(--ios-blue); }
+        /* V4.1: today is a light blue filled cell with a gentle pulse, not
+           just a ring. The blue fill wins over the workout green so today
+           always reads first; a workout day keeps a green inset ring inside
+           the blue so both facts stay readable. */
+        .yg-cell.today { background: #A9D6FF; animation: yg-pulse 1.8s ease-in-out infinite; }
+        .yg-cell.today.active { background: #A9D6FF; animation: yg-pulse-active 1.8s ease-in-out infinite; }
+        @keyframes yg-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0,122,255,0.45); }
+            50% { box-shadow: 0 0 0 3px rgba(0,122,255,0); }
+        }
+        @keyframes yg-pulse-active {
+            0%, 100% { box-shadow: inset 0 0 0 2px #34C759, 0 0 0 0 rgba(0,122,255,0.45); }
+            50% { box-shadow: inset 0 0 0 2px #34C759, 0 0 0 3px rgba(0,122,255,0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .yg-cell.today, .yg-cell.today.active { animation: none; }
+            .yg-cell.today.active { box-shadow: inset 0 0 0 2px #34C759; }
+        }
         .year-goal { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #3A3A3C; background: #F7F7FA; border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; }
         .year-goal .ch-change-btn { margin-left: auto; }
         .stats-plain { margin-bottom: 16px; }
@@ -541,7 +606,7 @@
         .yg-cell.selected { box-shadow: inset 0 0 0 2px #FF9500; }
         .yg-cell.today.selected { box-shadow: inset 0 0 0 2px #FF9500, 0 0 0 1.5px var(--ios-blue); }
         .year-legend { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 11.5px; color: var(--text-secondary); }
-        .year-legend .yg-cell { width: 11px; height: 11px; cursor: default; }
+        .year-legend .yg-cell { width: 10px; height: 10px; cursor: default; }
         .year-loading { font-size: 13px; color: var(--text-secondary); padding: 8px 0 4px; }
         /* --- V4.1: GYM PASS CARD (small card at the top, not a full sheet) --- */
         #modal-barcode { align-items: flex-start; justify-content: center; padding-top: calc(24px + env(safe-area-inset-top)); }
@@ -618,8 +683,8 @@
     <div id="onboarding-screen" style="display:none;">
         <div class="onboarding-logo"><svg class="ic" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h2.5M19 12h2.5"/><rect x="5" y="8" width="3" height="8" rx="1"/><rect x="16" y="8" width="3" height="8" rx="1"/><path d="M8 12h8"/></svg></div>
         <div class="onboarding-title">NogueraFit</div>
-        <div class="onboarding-sub">100-Day Family Challenge</div>
-        <div class="onboarding-prompt">Who are you?</div>
+        <div class="onboarding-sub">100-Day Athlete Challenge</div>
+        <div class="onboarding-prompt">Select your athlete</div>
         <div class="onboarding-grid">
             <button class="onboarding-btn" onclick="selectUser('Mami')">Mami</button>
             <button class="onboarding-btn" onclick="selectUser('Papi')">Papi</button>
@@ -649,7 +714,7 @@
             </div>
             <div class="splash-load-item">
                 <div class="splash-load-dot spinning" id="splash-dot-board"></div>
-                <div class="splash-load-label">Loading family leaderboard</div>
+                <div class="splash-load-label">Loading athlete leaderboard</div>
             </div>
         </div>
     </div>
@@ -657,7 +722,7 @@
     <div class="app-content">
         <div class="top-nav">
             <button class="user-select-btn" onclick="openUserModal()">
-                <span id="header-username" class="label-with-icon"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.2 14.7c2.8.3 4.8 2.3 4.8 5.3"/></svg><span>Select Team</span></span> <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5l7 7 7-7"/></svg>
+                <span id="header-username" class="label-with-icon"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.2 14.7c2.8.3 4.8 2.3 4.8 5.3"/></svg><span>Select athlete</span></span> <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5l7 7 7-7"/></svg>
             </button>
             <button class="btn-barcode" onclick="openBarcode()">Gym Pass</button>
         </div>
@@ -675,7 +740,7 @@
 
                 <div class="wrapped-banner" id="wrapped-banner">
                     <button class="wrapped-dismiss" onclick="dismissWrapped()" aria-label="Dismiss"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-                    <div>
+                    <div class="wrapped-banner-text">
                         <div class="wrapped-banner-title"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="10" width="16.4" height="10" rx="1"/><path d="M12 10v10M3.8 14.8h16.4"/><circle cx="8.6" cy="6.4" r="2.4"/><circle cx="15.4" cy="6.4" r="2.4"/><path d="M10.4 7.8L12 10l1.6-2.2"/></svg> Your NogueraFit <span id="wrapped-year-num">2026</span> Wrapped is ready</div>
                         <div class="wrapped-banner-sub">Your year in workouts, habits and streaks.</div>
                     </div>
@@ -690,7 +755,7 @@
                         <div class="scorecard-caption">Scorecard</div>
                         <div class="scorecard-title" id="score-title">Today</div>
                     </div>
-                    <div class="scorecard-date name-pill" id="score-card-date-badge">Select Team</div>
+                    <div class="scorecard-date name-pill" id="score-card-date-badge">Select athlete</div>
                 </div>
                 
                 <div id="past-view-banner" class="past-banner label-with-icon"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Viewing Past Record</span></div>
@@ -700,30 +765,29 @@
                     <span class="score-val" id="score-workout">0 Done</span>
                 </div>
                 <div class="score-row">
-                    <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#5AC8FA;"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg> Water</span>
+                    <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#5AC8FA;"><path d="M12 21.5a6.8 6.8 0 0 0 6.8-6.8c0-2-1-3.8-2.9-5.4C14.3 7.9 12.9 5.9 12 3.5c-.9 2.4-2.3 4.4-3.9 5.8C6.2 10.9 5.2 12.7 5.2 14.7A6.8 6.8 0 0 0 12 21.5z"/><path d="M9 14.5a3.2 3.2 0 0 0 2.2 3.1"/></svg> Water</span>
                     <span class="score-val" id="score-water">0 / 8</span>
                 </div>
                 <div class="score-row">
-                    <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M5 19.5C5 10.5 11 4.8 20 4.3c.4 9-4.6 15.2-13.5 15.2"/><path d="M5 19.5c1.4-5.2 4.4-8.8 9-11.3"/></svg> Veggies</span>
+                    <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M11.5 20.5A7.5 7.5 0 0 1 10 6.2C14.5 4.8 16.8 4.4 20 2.5c.9 3.4.4 6.6-1.4 9.6-2.1 3.6-4.9 5.4-7.1 8.4z"/><path d="M3 21c.3-3.2 1.9-5.7 4.6-7.4C9.7 12.3 11.5 10.6 13 8.5"/></svg> Veggies</span>
                     <span class="score-val" id="score-veggies">0 / 5</span>
                 </div>
                 <div class="score-row">
-                    <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#FF3B30;"><path d="M12 7.8c.8-2.2 2.8-3.4 5-3.2-.2 2.3-1.8 3.9-4.3 4.1"/><path d="M12 8.2c-1.4-1.3-3.4-1.6-5.1-.5C4.2 9.2 3.6 13 5.1 16.6c1.2 2.8 3 4.6 4.7 4.1 1-.3 2.4-.3 3.4 0 1.7.5 3.5-1.3 4.7-4.1 1.5-3.6.9-7.4-1.8-8.9-1.7-1.1-3.7-.8-5.1.5z"/></svg> Fruits</span>
+                    <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#FF3B30;"><path d="M12 7.5c.6-2.3 2.3-3.7 4.7-3.9.1 2.5-1.4 4.2-3.9 4.7"/><path d="M12 8.4c-1.2-1.1-3-1.5-4.7-.9C4.4 8.4 3.4 12.3 4.9 16c1.1 2.9 2.9 4.9 4.7 4.4.9-.2 1.9-.2 2.8 0 1.8.5 3.6-1.5 4.7-4.4 1.5-3.7.5-7.6-2.4-8.5-1.7-.6-3.5-.2-4.7.9z"/></svg> Fruits</span>
                     <span class="score-val" id="score-fruits">0 / 5</span>
                 </div>
                 <div class="score-row">
-                    <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#AF52DE;"><path d="M4.5 10.5a7.5 5.5 0 0 1 15 0z"/><path d="M6.3 10.5c.3 5.3 2.4 8.7 5.7 10.7 3.3-2 5.4-5.4 5.7-10.7"/><path d="M12 5.2V3"/></svg> Snacks</span>
+                    <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#AF52DE;"><path d="M3.8 8.2a8.4 8.4 0 0 0 16.4 0z"/><path d="M6.6 11a6.2 6.2 0 0 0 10.8 0"/><path d="M9.6 13.4h.01M12.6 15.2h.01M15.2 13h.01"/></svg> Snacks</span>
                     <span class="score-val" id="score-snacks">0 / 2</span>
                 </div>
                 
-                <button id="main-action-btn" class="btn-sync" onclick="shareScorecard()">
+                <button id="main-action-btn" class="btn-sync" style="display:none;" onclick="shareScorecard()">
                     <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7L12 3.5 16.5 7"/><path d="M5 11.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-7.5"/></svg> Share Scorecard
                 </button>
                 <div id="sync-status" class="sync-status"></div>
                 <button id="edit-past-btn" class="btn-edit-past" onclick="enablePastEdit()">
                     <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.8 6.2l3 3"/></svg> Edit Past Record
                 </button>
-                <div id="edit-mode-banner" class="edit-mode-banner label-with-icon"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.8 6.2l3 3"/></svg><span>Edit Mode — Make your changes below</span></div>
                 <div id="edit-mode-actions" class="edit-mode-actions" style="display:none;">
                     <button class="btn-cancel-edit label-with-icon" onclick="cancelPastEdit()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg> Cancel</button>
                     <button class="btn-done-edit label-with-icon" onclick="donePastEdit()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> Save Changes</button>
@@ -732,7 +796,7 @@
 <div class="page-card log-card">
         <div class="seg-bar" role="tablist" aria-label="Today sections">
             <div id="tab-workout" class="tab-btn active" onclick="switchTab('workout')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h2.5M19 12h2.5"/><rect x="5" y="8" width="3" height="8" rx="1"/><rect x="16" y="8" width="3" height="8" rx="1"/><path d="M8 12h8"/></svg> Workouts <span class="seg-hint" id="tab-hint-workout"></span></div>
-            <div id="tab-nutrition" class="tab-btn" onclick="switchTab('nutrition')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13.5h18a9 9 0 0 1-18 0z"/><path d="M8.2 10.8C7.2 8.2 8.6 6 11.3 5.2c.3 2.7-.9 4.8-3.1 5.6zm6.3.3c-.5-2.7.6-5 3.1-5.9.5 2.7-.8 5-3.1 5.9z"/></svg> Habits <span class="seg-hint" id="tab-hint-habits"></span></div>
+            <div id="tab-nutrition" class="tab-btn" onclick="switchTab('nutrition')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M12 3.5v17"/><path d="M12 3.5a3.4 3.4 0 0 0-3.3-1.7A4.1 4.1 0 0 0 4.9 3.9 4.4 4.4 0 0 0 3.2 8.2c0 .5.1 1 .3 1.5A4.4 4.4 0 0 0 4.2 18a3.4 3.4 0 0 0 4.5 2.1A3.4 3.4 0 0 0 12 20.5"/><path d="M12 3.5a3.4 3.4 0 0 1 3.3-1.7 4.1 4.1 0 0 1 3.8 2.1 4.4 4.4 0 0 1 1.7 4.3c0 .5-.1 1-.3 1.5A4.4 4.4 0 0 1 19.8 18a3.4 3.4 0 0 1-4.5 2.1A3.4 3.4 0 0 1 12 20.5"/><path d="M7.6 8.6c.8-.5 1.7-.5 2.5-.1M16.4 8.6c-.8-.5-1.7-.5-2.5-.1M8 14.6c.7.5 1.6.6 2.4.2M16 14.6c-.7.5-1.6.6-2.4.2"/></svg> Habits <span class="seg-hint" id="tab-hint-habits"></span></div>
         </div>
 
         <div id="workout-view">
@@ -767,22 +831,22 @@
         <div id="nutrition-view" class="hidden-view">
             <div id="nutrition-content-area">
                 <div class="habit-card">
-                    <div class="habit-header"><span class="habit-title"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#5AC8FA;"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg> Water Intake</span><span class="habit-count" id="count-water">0/8</span></div>
+                    <div class="habit-header"><span class="habit-title"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#5AC8FA;"><path d="M12 21.5a6.8 6.8 0 0 0 6.8-6.8c0-2-1-3.8-2.9-5.4C14.3 7.9 12.9 5.9 12 3.5c-.9 2.4-2.3 4.4-3.9 5.8C6.2 10.9 5.2 12.7 5.2 14.7A6.8 6.8 0 0 0 12 21.5z"/><path d="M9 14.5a3.2 3.2 0 0 0 2.2 3.1"/></svg> Water Intake</span><span class="habit-count" id="count-water">0/8</span></div>
                     <div class="habit-bar-bg"><div id="bar-water" class="habit-bar-fill bg-water"></div></div>
                     <div class="circle-row" data-habit="water" data-goal="8"></div>
                 </div>
                 <div class="habit-card">
-                    <div class="habit-header"><span class="habit-title"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M5 19.5C5 10.5 11 4.8 20 4.3c.4 9-4.6 15.2-13.5 15.2"/><path d="M5 19.5c1.4-5.2 4.4-8.8 9-11.3"/></svg> Veggies</span><span class="habit-count" id="count-veggies">0/5</span></div>
+                    <div class="habit-header"><span class="habit-title"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M11.5 20.5A7.5 7.5 0 0 1 10 6.2C14.5 4.8 16.8 4.4 20 2.5c.9 3.4.4 6.6-1.4 9.6-2.1 3.6-4.9 5.4-7.1 8.4z"/><path d="M3 21c.3-3.2 1.9-5.7 4.6-7.4C9.7 12.3 11.5 10.6 13 8.5"/></svg> Veggies</span><span class="habit-count" id="count-veggies">0/5</span></div>
                     <div class="habit-bar-bg"><div id="bar-veggies" class="habit-bar-fill bg-veggie"></div></div>
                     <div class="circle-row" data-habit="veggies" data-goal="5"></div>
                 </div>
                 <div class="habit-card">
-                    <div class="habit-header"><span class="habit-title"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#FF3B30;"><path d="M12 7.8c.8-2.2 2.8-3.4 5-3.2-.2 2.3-1.8 3.9-4.3 4.1"/><path d="M12 8.2c-1.4-1.3-3.4-1.6-5.1-.5C4.2 9.2 3.6 13 5.1 16.6c1.2 2.8 3 4.6 4.7 4.1 1-.3 2.4-.3 3.4 0 1.7.5 3.5-1.3 4.7-4.1 1.5-3.6.9-7.4-1.8-8.9-1.7-1.1-3.7-.8-5.1.5z"/></svg> Fruits</span><span class="habit-count" id="count-fruits">0/5</span></div>
+                    <div class="habit-header"><span class="habit-title"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#FF3B30;"><path d="M12 7.5c.6-2.3 2.3-3.7 4.7-3.9.1 2.5-1.4 4.2-3.9 4.7"/><path d="M12 8.4c-1.2-1.1-3-1.5-4.7-.9C4.4 8.4 3.4 12.3 4.9 16c1.1 2.9 2.9 4.9 4.7 4.4.9-.2 1.9-.2 2.8 0 1.8.5 3.6-1.5 4.7-4.4 1.5-3.7.5-7.6-2.4-8.5-1.7-.6-3.5-.2-4.7.9z"/></svg> Fruits</span><span class="habit-count" id="count-fruits">0/5</span></div>
                     <div class="habit-bar-bg"><div id="bar-fruits" class="habit-bar-fill bg-fruit"></div></div>
                     <div class="circle-row" data-habit="fruits" data-goal="5"></div>
                 </div>
                 <div class="habit-card">
-                    <div class="habit-header"><span class="habit-title"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#AF52DE;"><path d="M4.5 10.5a7.5 5.5 0 0 1 15 0z"/><path d="M6.3 10.5c.3 5.3 2.4 8.7 5.7 10.7 3.3-2 5.4-5.4 5.7-10.7"/><path d="M12 5.2V3"/></svg> Healthy Snacks</span><span class="habit-count" id="count-snacks">0/2</span></div>
+                    <div class="habit-header"><span class="habit-title"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#AF52DE;"><path d="M3.8 8.2a8.4 8.4 0 0 0 16.4 0z"/><path d="M6.6 11a6.2 6.2 0 0 0 10.8 0"/><path d="M9.6 13.4h.01M12.6 15.2h.01M15.2 13h.01"/></svg> Healthy Snacks</span><span class="habit-count" id="count-snacks">0/2</span></div>
                     <div class="habit-bar-bg"><div id="bar-snacks" class="habit-bar-fill bg-snack"></div></div>
                     <div class="circle-row" data-habit="snacks" data-goal="2"></div>
                 </div>
@@ -815,13 +879,13 @@
                         <div class="scorecard-caption">Day View</div>
                         <div class="scorecard-title" id="cal-day-title">Today</div>
                     </div>
-                    <div class="scorecard-date name-pill" id="cal-day-badge">Select Team</div>
+                    <div class="scorecard-date name-pill" id="cal-day-badge">Select athlete</div>
                 </div>
                 <div id="cal-day-body">
                     <div class="history-title">Exercises</div>
                     <div id="cal-day-exercises"></div>
                     <div class="score-row" style="margin-top:14px;"><span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2"/><path d="M9.5 2.8h5M12 2.8v2.7"/></svg> Cardio minutes</span><span class="score-val" id="cal-day-cardio">0 min</span></div>
-                    <div class="score-row"><span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M3 13.5h18a9 9 0 0 1-18 0z"/><path d="M8.2 10.8C7.2 8.2 8.6 6 11.3 5.2c.3 2.7-.9 4.8-3.1 5.6zm6.3.3c-.5-2.7.6-5 3.1-5.9.5 2.7-.8 5-3.1 5.9z"/></svg> Habits</span><span class="score-val" id="cal-day-habits" style="font-size:13px;">-</span></div>
+                    <div class="score-row day-habits-row"><span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M3 13.5h18a9 9 0 0 1-18 0z"/><path d="M8.2 10.8C7.2 8.2 8.6 6 11.3 5.2c.3 2.7-.9 4.8-3.1 5.6zm6.3.3c-.5-2.7.6-5 3.1-5.9.5 2.7-.8 5-3.1 5.9z"/></svg> Habits</span><span class="day-habit-chips" id="cal-day-habits">-</span></div>
                     <div id="cal-day-note" style="font-size:13px; color:#8E8E93; font-weight:600; margin-top:14px;"></div>
                     <button id="cal-edit-btn" class="btn-edit-past" style="display:none;" onclick="editSelectedDay()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.8 6.2l3 3"/></svg> Edit this day</button>
                     <button class="btn-sync" id="cal-today-btn" style="display:none;" onclick="goToToday()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 6L4.5 12l6 6"/></svg> Back to today</button>
@@ -836,13 +900,13 @@
                     </div>
                     <div id="year-goal" class="year-goal" style="display:none;"></div>
                     <div id="year-grid"><div class="year-loading">Loading your year...</div></div>
-                    <div class="year-legend"><span class="yg-cell"></span> Rest <span class="yg-cell active" style="margin-left:8px;"></span> Workout</div>
+                    <div class="year-legend"><span class="yg-cell"></span> Rest <span class="yg-cell active" style="margin-left:8px;"></span> Workout <span class="yg-cell today" style="margin-left:8px;"></span> Today</div>
                 </div>
         </div>
         <div id="page-leaderboard" class="app-page" style="display:none;">
 <div class="page-card leaderboard-bg">
                 <div class="scorecard-header">
-                    <div class="scorecard-title">Family Rankings</div>
+                    <div class="scorecard-title">Athlete Rankings</div>
                     <div class="scorecard-date" onclick="fetchCloudHistory()" title="Refresh" style="cursor:pointer; background:#FFF8E1; color:#FF9500; display:inline-flex;"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.8"/><path d="M20.2 2.8v4.6h-4.6"/></svg></div>
                 </div>
                 <div class="lb-headers">
@@ -973,7 +1037,7 @@
             <div style="overflow-y:auto;">
                 <div class="ch-template selected" id="cht-weekly" onclick="chSelectType('weekly')">
                     <div class="ch-template-name">Workouts Per Week <span class="ch-main-tag">MOST USED</span></div>
-                    <div class="ch-template-desc">The family standard. Work out a set number of times each week for a set number of weeks.</div>
+                    <div class="ch-template-desc">The go-to challenge. Work out a set number of times each week for a set number of weeks.</div>
                     <div class="ch-pickers" id="chp-weekly">
                         <div class="ch-picker-label">WORKOUTS PER WEEK</div>
                         <div class="ch-chip-row" id="ch-x-chips"><button class="ch-num-chip" onclick="chPickX(1, this)">1</button><button class="ch-num-chip" onclick="chPickX(2, this)">2</button><button class="ch-num-chip active" onclick="chPickX(3, this)">3</button><button class="ch-num-chip" onclick="chPickX(4, this)">4</button><button class="ch-num-chip" onclick="chPickX(5, this)">5</button><button class="ch-num-chip" onclick="chPickX(6, this)">6</button><button class="ch-num-chip" onclick="chPickX(7, this)">7</button></div>
@@ -990,19 +1054,31 @@
                     </div>
                 </div>
                 <div class="ch-template" id="cht-classic" onclick="chSelectType('classic')">
-                    <div class="ch-template-name">Classic 100</div>
-                    <div class="ch-template-desc">The original goal: 100 workout days, no deadline. Counts everything in your history.</div>
+                    <div class="ch-template-name">Total Workout Days</div>
+                    <div class="ch-template-desc">The classic goal, your number: pick a total of workout days to reach. 100 is prefilled. Counts everything in your history.</div>
+                    <div class="ch-pickers" id="chp-classic" style="display:none;">
+                        <div class="ch-picker-label">TOTAL WORKOUT DAYS</div>
+                        <div class="ch-stepper">
+                            <button class="ch-step-btn" onclick="event.stopPropagation(); chStepTarget(-5)" aria-label="Fewer days">&minus;</button>
+                            <span class="ch-step-val" id="ch-target-val">100 days</span>
+                            <button class="ch-step-btn" onclick="event.stopPropagation(); chStepTarget(5)" aria-label="More days">+</button>
+                        </div>
+                        <div class="ch-chip-row" id="ch-target-chips" style="margin-top:8px;"><button class="ch-num-chip" onclick="chSetTarget(50, this)">50</button><button class="ch-num-chip" onclick="chSetTarget(100, this)">100</button><button class="ch-num-chip" onclick="chSetTarget(150, this)">150</button><button class="ch-num-chip" onclick="chSetTarget(200, this)">200</button><button class="ch-num-chip" onclick="chSetTarget(365, this)">365</button></div>
+                        <div class="ch-picker-label">DEADLINE</div>
+                        <div class="ch-chip-row" id="ch-deadline-chips"><button class="ch-num-chip active" id="ch-dl-none" onclick="chDeadlineMode(false, this)">No deadline</button><button class="ch-num-chip" id="ch-dl-pick" onclick="chDeadlineMode(true, this)">Pick a date</button></div>
+                        <input type="date" id="ch-deadline-input" class="ch-date-input" style="display:none;" onclick="event.stopPropagation()">
+                    </div>
                 </div>
                 <button class="btn-confirm-add" onclick="startChallenge()">Start challenge</button>
                 <button class="ch-end-btn" id="ch-end-btn" style="display:none;" onclick="endChallenge()">End current challenge</button>
-                <div class="ch-note">Progress is counted from the shared family history in the Sheet, so the numbers are the real ones. The challenge itself is saved on this device for now.</div>
+                <div class="ch-note">Progress is counted from the shared history in the Sheet, so the numbers are the real ones. The challenge itself is saved on this device for now.</div>
             </div>
         </div>
     </div>
 
     <div id="modal-user" class="modal-overlay" onclick="closeModal('modal-user')">
         <div class="modal-content" style="height:auto;" onclick="event.stopPropagation()">
-            <div class="modal-header"><div class="modal-title">Select Team</div><button class="btn-close" onclick="closeModal('modal-user')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+            <div class="modal-header"><div class="modal-title">Select athlete</div><button class="btn-close" onclick="closeModal('modal-user')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
             <div class="family-grid" style="display:grid; grid-template-columns: repeat(3,1fr); gap:10px;">
                 <button class="cat-chip" onclick="selectUser('Mami')">Mami</button>
                 <button class="cat-chip" onclick="selectUser('Papi')">Papi</button>
@@ -1083,10 +1159,10 @@
         user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
         calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
         dumbbell: '<path d="M2.5 12h2.5M19 12h2.5"/><rect x="5" y="8" width="3" height="8" rx="1"/><rect x="16" y="8" width="3" height="8" rx="1"/><path d="M8 12h8"/>',
-        droplet: '<path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/>',
-        leaf: '<path d="M5 19.5C5 10.5 11 4.8 20 4.3c.4 9-4.6 15.2-13.5 15.2"/><path d="M5 19.5c1.4-5.2 4.4-8.8 9-11.3"/>',
-        apple: '<path d="M12 7.8c.8-2.2 2.8-3.4 5-3.2-.2 2.3-1.8 3.9-4.3 4.1"/><path d="M12 8.2c-1.4-1.3-3.4-1.6-5.1-.5C4.2 9.2 3.6 13 5.1 16.6c1.2 2.8 3 4.6 4.7 4.1 1-.3 2.4-.3 3.4 0 1.7.5 3.5-1.3 4.7-4.1 1.5-3.6.9-7.4-1.8-8.9-1.7-1.1-3.7-.8-5.1.5z"/>',
-        snack: '<path d="M4.5 10.5a7.5 5.5 0 0 1 15 0z"/><path d="M6.3 10.5c.3 5.3 2.4 8.7 5.7 10.7 3.3-2 5.4-5.4 5.7-10.7"/><path d="M12 5.2V3"/>',
+        droplet: '<path d="M12 21.5a6.8 6.8 0 0 0 6.8-6.8c0-2-1-3.8-2.9-5.4C14.3 7.9 12.9 5.9 12 3.5c-.9 2.4-2.3 4.4-3.9 5.8C6.2 10.9 5.2 12.7 5.2 14.7A6.8 6.8 0 0 0 12 21.5z"/><path d="M9 14.5a3.2 3.2 0 0 0 2.2 3.1"/>',
+        leaf: '<path d="M11.5 20.5A7.5 7.5 0 0 1 10 6.2C14.5 4.8 16.8 4.4 20 2.5c.9 3.4.4 6.6-1.4 9.6-2.1 3.6-4.9 5.4-7.1 8.4z"/><path d="M3 21c.3-3.2 1.9-5.7 4.6-7.4C9.7 12.3 11.5 10.6 13 8.5"/>',
+        apple: '<path d="M12 7.5c.6-2.3 2.3-3.7 4.7-3.9.1 2.5-1.4 4.2-3.9 4.7"/><path d="M12 8.4c-1.2-1.1-3-1.5-4.7-.9C4.4 8.4 3.4 12.3 4.9 16c1.1 2.9 2.9 4.9 4.7 4.4.9-.2 1.9-.2 2.8 0 1.8.5 3.6-1.5 4.7-4.4 1.5-3.7.5-7.6-2.4-8.5-1.7-.6-3.5-.2-4.7.9z"/>',
+        snack: '<path d="M3.8 8.2a8.4 8.4 0 0 0 16.4 0z"/><path d="M6.6 11a6.2 6.2 0 0 0 10.8 0"/><path d="M9.6 13.4h.01M12.6 15.2h.01M15.2 13h.01"/>',
         share: '<path d="M12 15V3.5M7.5 7L12 3.5 16.5 7"/><path d="M5 11.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-7.5"/>',
         pencil: '<path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.8 6.2l3 3"/>',
         moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
@@ -1111,7 +1187,8 @@
         chevL: '<path d="M14.5 5L7.5 12l7 7"/>',
         chevR: '<path d="M9.5 5l7 7-7 7"/>',
         arrowL: '<path d="M20 12H5M10.5 6L4.5 12l6 6"/>',
-        salad: '<path d="M3 13.5h18a9 9 0 0 1-18 0z"/><path d="M8.2 10.8C7.2 8.2 8.6 6 11.3 5.2c.3 2.7-.9 4.8-3.1 5.6zm6.3.3c-.5-2.7.6-5 3.1-5.9.5 2.7-.8 5-3.1 5.9z"/>'
+        salad: '<path d="M3 13.5h18a9 9 0 0 1-18 0z"/><path d="M8.2 10.8C7.2 8.2 8.6 6 11.3 5.2c.3 2.7-.9 4.8-3.1 5.6zm6.3.3c-.5-2.7.6-5 3.1-5.9.5 2.7-.8 5-3.1 5.9z"/>',
+        brain: '<path d="M12 3.5v17"/><path d="M12 3.5a3.4 3.4 0 0 0-3.3-1.7A4.1 4.1 0 0 0 4.9 3.9 4.4 4.4 0 0 0 3.2 8.2c0 .5.1 1 .3 1.5A4.4 4.4 0 0 0 4.2 18a3.4 3.4 0 0 0 4.5 2.1A3.4 3.4 0 0 0 12 20.5"/><path d="M12 3.5a3.4 3.4 0 0 1 3.3-1.7 4.1 4.1 0 0 1 3.8 2.1 4.4 4.4 0 0 1 1.7 4.3c0 .5-.1 1-.3 1.5A4.4 4.4 0 0 1 19.8 18a3.4 3.4 0 0 1-4.5 2.1A3.4 3.4 0 0 1 12 20.5"/><path d="M7.6 8.6c.8-.5 1.7-.5 2.5-.1M16.4 8.6c-.8-.5-1.7-.5-2.5-.1M8 14.6c.7.5 1.6.6 2.4.2M16 14.6c-.7.5-1.6.6-2.4.2"/>'
     };
     function icon(name, size) {
         const inner = ICONS[name] || '';
@@ -1215,6 +1292,7 @@
         if (remaining.length > 0) {
             setSyncStatus('pending', icon('warning', 13) + ' ' + remaining.length + ' sync(s) waiting. Will retry when back online.');
         } else {
+            invalidateWrappedHistory();
             setSyncStatus('synced', icon('check', 13) + ' Synced');
         }
     }
@@ -1524,7 +1602,6 @@
         isPastMode = viewingDateStr !== todayStr;
         // Clean up edit mode UI if active before switching
         if (isEditingPast) {
-            document.getElementById('edit-mode-banner').style.display = 'none';
             document.getElementById('edit-mode-actions').style.display = 'none';
             document.querySelector('.score-card-bg').classList.remove('edit-active');
         }
@@ -1595,8 +1672,8 @@
             
             banner.style.display = 'block';
             banner.innerHTML = icon('calendar', 15) + '<span>Viewing Record: ' + date.toLocaleDateString() + '</span>';
-            
-            mainBtn.style.display = 'none'; 
+
+            updateShareBtnVisibility();
             editBtn.style.display = canEditPastDay() ? 'block' : 'none';
 
             workContent.classList.add('read-only-mask');
@@ -1613,7 +1690,7 @@
         } else {
             setNamePill(currentUser);
             banner.style.display = 'none';
-            mainBtn.style.display = 'flex';
+            updateShareBtnVisibility();
             editBtn.style.display = 'none';
             workContent.classList.remove('read-only-mask');
             nutContent.classList.remove('read-only-mask');
@@ -1643,14 +1720,11 @@
         document.getElementById('nutrition-content-area').classList.remove('read-only-mask');
         document.getElementById('empty-past-state').style.display = 'none';
         document.getElementById('workout-content-area').style.display = 'block';
-        // Hide edit button, show mode indicators
+        // Hide edit button, show the Save / Cancel actions. V4.1: no
+        // edit-mode banner, no scorecard highlight, and the past banner
+        // keeps its plain "Viewing Record" text while editing.
         document.getElementById('edit-past-btn').style.display = 'none';
-        document.getElementById('edit-mode-banner').style.display = 'block';
         document.getElementById('edit-mode-actions').style.display = 'flex';
-        // Highlight the scorecard card
-        document.querySelector('.score-card-bg').classList.add('edit-active');
-        // Update past banner text
-        document.getElementById('past-view-banner').innerHTML = icon('pencil', 15) + '<span>Editing Record: ' + new Date(viewingDateStr + 'T12:00:00').toLocaleDateString() + '</span>';
     }
 
     function donePastEdit() {
@@ -1670,7 +1744,6 @@
         document.getElementById('workout-content-area').classList.add('read-only-mask');
         document.getElementById('nutrition-content-area').classList.add('read-only-mask');
         // Hide edit mode UI
-        document.getElementById('edit-mode-banner').style.display = 'none';
         document.getElementById('edit-mode-actions').style.display = 'none';
         document.querySelector('.score-card-bg').classList.remove('edit-active');
         // Restore edit button and past banner
@@ -2165,6 +2238,7 @@
             // Note: with mode 'no-cors' the response is opaque, so this means
             // "sent", not "confirmed stored". True confirmation needs the
             // Apps Script change listed in CHANGES.md.
+            invalidateWrappedHistory();
             removePendingSyncFor(payload);
             if (loadPendingSync().length === 0) setSyncStatus('synced', icon('check', 13) + ' Synced');
         }).catch(err => {
@@ -2181,6 +2255,21 @@
         };
         renderCalendar(d);
         updateStatsView();
+    }
+
+    /* V4.1: Share Scorecard only exists once the viewed day has a log:
+       at least one exercise, or any habit logged for that date. Hidden
+       entirely (not disabled) on an empty day. Called from
+       updateScorecardStatus, which runs after every log, habit tap,
+       undo and date load, so the button appears in the same session
+       as soon as something is logged, with no reload. */
+    function dayHasLog() {
+        if (dailyLog && dailyLog.length > 0) return true;
+        return ['water', 'veggies', 'fruits', 'snacks'].some(h => habitsData[h] && habitsData[h].current > 0);
+    }
+    function updateShareBtnVisibility() {
+        const btn = document.getElementById('main-action-btn');
+        if (btn) btn.style.display = dayHasLog() ? 'flex' : 'none';
     }
 
     function shareScorecard() {
@@ -2295,6 +2384,7 @@
             updateTabHints();
             if(cur >= goal) el.classList.add('done'); else el.classList.remove('done');
         });
+        updateShareBtnVisibility();
     }
 
     function initHabits() {
@@ -2347,14 +2437,15 @@
         if (name === 'calendar') { renderCalendar(new Date(viewingDateStr + 'T12:00:00')); renderDayView(); }
         if (name === 'stats') updateStatsView();
         if (name === 'leaderboard' && familyData.length > 0) renderLeaderboardCard();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const scroller = document.querySelector('.app-content');
+        if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
 
     /* --- V4.1: reversed scorecard header: title = date, pill = name --- */
     function setNamePill(name) {
         const badge = document.getElementById('score-card-date-badge');
-        if (badge) badge.innerText = name || 'Select Team';
+        if (badge) badge.innerText = name || 'Select athlete';
         setScorecardHeader();
     }
     function setScorecardHeader() {
@@ -2461,7 +2552,7 @@
         const d = new Date(viewingDateStr + 'T12:00:00');
         title.innerText = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
         const badge = document.getElementById('cal-day-badge');
-        badge.innerText = currentUser || 'Select Team';
+        badge.innerText = currentUser || 'Select athlete';
         badge.style.background = 'rgba(0,122,255,0.1)';
         badge.style.color = 'var(--ios-blue)';
 
@@ -2483,14 +2574,15 @@
             });
         }
         document.getElementById('cal-day-cardio').innerText = cardio + ' min';
-        document.getElementById('cal-day-habits').innerText =
-            `Water ${habitsData.water.current}/${habitsData.water.goal} \u00B7 Veggies ${habitsData.veggies.current}/${habitsData.veggies.goal} \u00B7 Fruits ${habitsData.fruits.current}/${habitsData.fruits.goal} \u00B7 Snacks ${habitsData.snacks.current}/${habitsData.snacks.goal}`;
+        document.getElementById('cal-day-habits').innerHTML =
+            [['Water', habitsData.water], ['Veggies', habitsData.veggies], ['Fruits', habitsData.fruits], ['Snacks', habitsData.snacks]]
+                .map(([label, h]) => '<span class="day-habit-chip">' + label + ' <b>' + h.current + '/' + h.goal + '</b></span>').join('');
 
         const note = document.getElementById('cal-day-note');
         const editBtn = document.getElementById('cal-edit-btn');
         const todayBtn = document.getElementById('cal-today-btn');
         if (isPastMode) {
-            note.innerText = isEditingPast ? 'You are editing this day on the Today tab.' : (canEditPastDay() ? 'This is a past day. It is read only here; tap Edit to change it on the Today tab.' : 'This is a past day. It is view only; past days can only be edited within the last 3 days.');
+            note.innerText = isEditingPast ? 'This day is open on the Today tab.' : (canEditPastDay() ? 'This is a past day. It is read only here; tap Edit to change it on the Today tab.' : 'This is a past day. It is view only; past days can only be edited within the last 3 days.');
             editBtn.style.display = canEditPastDay() ? 'block' : 'none';
             todayBtn.style.display = 'flex';
         } else {
@@ -2591,6 +2683,7 @@
             totalExercises: 0,
             distinctExercises: 0,
             topExercise: null,
+            topExercises: [],
             exerciseCounts: {},
             habitTotals: { water: 0, veggies: 0, fruits: 0, snacks: 0 },
             bestHabit: null,
@@ -2616,11 +2709,11 @@
             }
         });
         stats.distinctExercises = Object.keys(stats.exerciseCounts).length;
-        let topName = null, topCount = 0;
-        Object.keys(stats.exerciseCounts).forEach(n => {
-            if (stats.exerciseCounts[n] > topCount) { topCount = stats.exerciseCounts[n]; topName = n; }
-        });
-        if (topName) stats.topExercise = { name: topName, count: topCount };
+        stats.topExercises = Object.keys(stats.exerciseCounts)
+            .map(n => ({ name: n, count: stats.exerciseCounts[n] }))
+            .sort((a, b) => (b.count - a.count) || (a.name < b.name ? -1 : (a.name > b.name ? 1 : 0)))
+            .slice(0, 3);
+        if (stats.topExercises.length) stats.topExercise = stats.topExercises[0];
         const habitMeta = [
             { key: 'water', label: 'Water', goal: 8, icon: 'droplet' },
             { key: 'veggies', label: 'Veggies', goal: 5, icon: 'leaf' },
@@ -2726,14 +2819,29 @@
         if (!ch || !ch.type) return null;
 
         if (ch.type === 'classic') {
+            /* Total workout days. Target is editable (default 100 for
+               challenges saved before the field existed). Deadline is
+               optional; null means no deadline, the old behavior. Counts
+               every active day in the history, as it always has. */
+            const target = (typeof ch.target === 'number' && ch.target > 0) ? Math.round(ch.target) : 100;
             const total = active.size;
-            const hit = total >= 100;
+            const hit = total >= target;
+            const deadline = ch.deadline || null;
+            const daysLeft = deadline ? chDiffDays(todayKey, deadline) : null;
+            let status, statusLabel, statusClass;
+            if (hit) { status = 'goal'; statusLabel = 'Goal hit'; statusClass = 'st-good'; }
+            else if (deadline && todayKey > deadline) { status = 'missed'; statusLabel = 'Deadline passed'; statusClass = 'st-behind'; }
+            else { status = 'ontrack'; statusLabel = 'On track'; statusClass = 'st-ontrack'; }
+            /* Pace, kept simple: how many days you can take per workout
+               and still finish on time. 7 or more means comfortably ahead. */
+            let paceEveryDays = null;
+            if (deadline && !hit && daysLeft > 0) paceEveryDays = daysLeft / (target - total);
             return {
-                type: 'classic', status: hit ? 'goal' : 'ontrack', statusLabel: hit ? 'Goal hit' : 'On track',
-                statusClass: hit ? 'st-good' : 'st-ontrack',
-                sessionsTotal: total, targetTotal: 100, pct: Math.min(100, total),
-                dayNumber: total, totalDays: 100, weekNumber: null, totalWeeks: null,
-                sessionsThisWeek: null, weekTarget: null, weekDots: null, daysLeft: null
+                type: 'classic', status: status, statusLabel: statusLabel, statusClass: statusClass,
+                sessionsTotal: total, targetTotal: target, pct: Math.min(100, Math.round(total / target * 100)),
+                dayNumber: total, totalDays: target, weekNumber: null, totalWeeks: null,
+                sessionsThisWeek: null, weekTarget: null, weekDots: null,
+                daysLeft: daysLeft, deadline: deadline, paceEveryDays: paceEveryDays
             };
         }
 
@@ -2802,7 +2910,11 @@
         if (!ch) return '';
         if (ch.type === 'weekly') return ch.x + ' workout' + (ch.x === 1 ? '' : 's') + ' a week for ' + ch.weeks + ' weeks';
         if (ch.type === 'streak') return 'Work out every day for ' + ch.days + ' days';
-        if (ch.type === 'classic') return '100 workout days, no deadline';
+        if (ch.type === 'classic') {
+            const t = (typeof ch.target === 'number' && ch.target > 0) ? Math.round(ch.target) : 100;
+            if (ch.deadline) return t + ' workout days by ' + chDate(ch.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            return t + ' workout days, no deadline';
+        }
         return '';
     }
 
@@ -2837,6 +2949,8 @@
             if (!Array.isArray(rows) || forUser !== currentUser) return;
             cloudRowsCache = rows;
             cloudActiveDates = collectActiveDates(rows, currentUser);
+            wrappedRowsCache = rows;
+            wrappedRowsStale = false;
             setWrappedYearFromRows(rows);
         } catch (e) { /* keep whatever we have; UI shows loading/last state */ }
         renderChallengeCard();
@@ -2877,9 +2991,24 @@
             else status = 'On track';
             return { main: main, status: status, statusClass: p.statusClass, dayLine: 'Day ' + p.dayNumber + ' of ' + p.totalDays };
         }
-        const main = p.sessionsTotal + ' of 100 workout days';
-        const status = p.status === 'goal' ? 'You hit the goal' : 'On track';
-        return { main: main, status: status, statusClass: p.statusClass, dayLine: 'No deadline' };
+        /* Classic / total days: count line, then one plain line. With a
+           deadline that line is pace (or days left on the meta line);
+           without one it is just the count and the bar, no pace. */
+        const main = p.sessionsTotal + ' of ' + p.targetTotal + ' workout days';
+        let status, dayLine;
+        if (p.status === 'goal') { status = 'Goal hit'; dayLine = ''; }
+        else if (p.status === 'missed') { status = 'Deadline passed'; dayLine = ''; }
+        else if (p.deadline) {
+            if (p.paceEveryDays !== null && p.paceEveryDays >= 7) status = 'Ahead of pace';
+            else if (p.paceEveryDays !== null && p.paceEveryDays <= 1.4) status = 'About 1 workout a day to finish on time';
+            else if (p.paceEveryDays !== null) status = 'About 1 workout every ' + Math.round(p.paceEveryDays) + ' days to finish on time';
+            else status = 'Last day to finish'; // deadline is today, goal not hit
+            dayLine = p.daysLeft === 1 ? '1 day left' : (p.daysLeft + ' days left');
+        } else {
+            status = 'On track';
+            dayLine = 'No deadline';
+        }
+        return { main: main, status: status, statusClass: p.statusClass, dayLine: dayLine };
     }
 
     /* --- challenge card (top of Today) --- */
@@ -2907,7 +3036,7 @@
             + '<div class="ch-status-line ' + lines.statusClass + '">' + escapeHtml(lines.status) + '</div>';
         if (p) {
             html += '<div class="ch-bar-bg"><div class="ch-bar-fill" style="width:' + p.pct + '%;"></div></div>'
-                + '<div class="ch-meta" style="margin-top:6px;">' + escapeHtml(lines.dayLine) + '</div>';
+                + (lines.dayLine ? '<div class="ch-meta" style="margin-top:6px;">' + escapeHtml(lines.dayLine) + '</div>' : '');
             if (p.type === 'weekly' && p.weekDots) {
                 html += '<div class="ch-dots" style="margin-top:8px;">'
                     + p.weekDots.map(d => '<span class="ch-dot' + (d.active ? ' done' : '') + (d.isFuture ? ' future' : '') + (d.isToday ? ' today' : '') + '"></span>').join('')
@@ -2920,6 +3049,8 @@
 
     /* --- challenge setup sheet --- */
     let chDraftType = 'weekly', chDraftX = 3, chDraftWeeks = 6, chDraftDays = 14;
+    let chDraftTarget = 100, chDraftDeadlineOn = false;
+    const CH_TARGET_MIN = 25, CH_TARGET_MAX = 365;
     function chMarkChips(containerId, value) {
         document.querySelectorAll('#' + containerId + ' .ch-num-chip').forEach(b => {
             b.classList.toggle('active', parseInt(b.innerText, 10) === value);
@@ -2932,16 +3063,44 @@
         });
         document.getElementById('chp-weekly').style.display = type === 'weekly' ? '' : 'none';
         document.getElementById('chp-streak').style.display = type === 'streak' ? '' : 'none';
+        document.getElementById('chp-classic').style.display = type === 'classic' ? '' : 'none';
     }
     function chPickX(v) { chDraftX = v; chMarkChips('ch-x-chips', v); }
     function chPickWeeks(v) { chDraftWeeks = v; chMarkChips('ch-weeks-chips', v); }
     function chPickDays(v) { chDraftDays = v; chMarkChips('ch-days-chips', v); }
+    /* Total-days (classic) draft controls: stepper in steps of 5, quick
+       chips, range clamped to 25..365. Deadline is optional; "No deadline"
+       is the default and matches the old Classic 100 behavior. */
+    function chRenderTarget() {
+        const el = document.getElementById('ch-target-val');
+        if (el) el.innerText = chDraftTarget + ' days';
+        chMarkChips('ch-target-chips', chDraftTarget);
+    }
+    function chSetTarget(v) {
+        chDraftTarget = Math.max(CH_TARGET_MIN, Math.min(CH_TARGET_MAX, Math.round(v)));
+        chRenderTarget();
+    }
+    function chStepTarget(delta) { chSetTarget(chDraftTarget + delta); }
+    function chDeadlineMode(on) {
+        chDraftDeadlineOn = !!on;
+        document.getElementById('ch-dl-none').classList.toggle('active', !on);
+        document.getElementById('ch-dl-pick').classList.toggle('active', !!on);
+        const input = document.getElementById('ch-deadline-input');
+        input.style.display = on ? '' : 'none';
+        if (on && !input.value) input.value = chAddDays(chTodayKey(), 90);
+        input.min = chTodayKey();
+    }
     function openChallengeSheet() {
-        if (!currentUser) { alert('Please select who you are first by clicking "Select Team" at the top.'); return; }
+        if (!currentUser) { alert('Please select who you are first by clicking "Select athlete" at the top.'); return; }
         const existing = getChallengeForUser(currentUser);
         if (existing) {
             if (existing.type === 'weekly') { chDraftX = existing.x; chDraftWeeks = existing.weeks; }
             if (existing.type === 'streak') { chDraftDays = existing.days; }
+            if (existing.type === 'classic') {
+                chDraftTarget = (typeof existing.target === 'number' && existing.target > 0) ? existing.target : 100;
+                chDraftDeadlineOn = !!existing.deadline;
+                document.getElementById('ch-deadline-input').value = existing.deadline || '';
+            }
             chSelectType(existing.type);
         } else {
             chSelectType('weekly');
@@ -2949,6 +3108,8 @@
         chMarkChips('ch-x-chips', chDraftX);
         chMarkChips('ch-weeks-chips', chDraftWeeks);
         chMarkChips('ch-days-chips', chDraftDays);
+        chRenderTarget();
+        chDeadlineMode(chDraftDeadlineOn);
         document.getElementById('ch-end-btn').style.display = existing ? '' : 'none';
         document.getElementById('modal-challenge').style.display = 'flex';
     }
@@ -2962,7 +3123,8 @@
         } else if (chDraftType === 'streak') {
             ch = { type: 'streak', days: chDraftDays, startDate: today, createdAt: today };
         } else {
-            ch = { type: 'classic', startDate: today, createdAt: today };
+            const dl = chDraftDeadlineOn ? (document.getElementById('ch-deadline-input').value || null) : null;
+            ch = { type: 'classic', target: chDraftTarget, deadline: dl, startDate: today, createdAt: today };
         }
         saveChallengeForUser(currentUser, ch);
         closeModal('modal-challenge');
@@ -2994,13 +3156,25 @@
         if (cloudActiveDates) {
             const p = computeChallengeProgress(ch, effectiveActiveDates(), chTodayKey());
             const lines = challengePlainLines(ch, p);
-            if (p && ch.type === 'weekly') text += ' · Week ' + p.weekNumber + ' of ' + p.totalWeeks;
-            if (lines) text += ' · ' + lines.status;
+            if (p && ch.type === 'classic') {
+                text = 'Goal: ' + lines.main;
+                if (p.status === 'goal') text += ' · Goal hit';
+                else if (p.status === 'missed') text += ' · Deadline passed';
+                else if (p.deadline) text += ' · ' + (p.daysLeft === 1 ? '1 day left' : p.daysLeft + ' days left');
+            } else {
+                if (p && ch.type === 'weekly') text += ' · Week ' + p.weekNumber + ' of ' + p.totalWeeks;
+                if (lines) text += ' · ' + lines.status;
+            }
         }
         el.innerHTML = '<span>' + escapeHtml(text) + '</span>';
     }
     function challengeWindowKeys(ch) {
-        if (!ch || !ch.startDate || ch.type === 'classic') return null;
+        if (!ch || !ch.startDate) return null;
+        if (ch.type === 'classic') {
+            // No deadline, no window to outline. With one, outline
+            // creation day through the deadline.
+            return ch.deadline ? { from: ch.startDate, to: ch.deadline } : null;
+        }
         const total = ch.type === 'weekly' ? ch.weeks * 7 : ch.days;
         return { from: ch.startDate, to: chAddDays(ch.startDate, total - 1) };
     }
@@ -3047,6 +3221,8 @@
                 if (key > todayKey) html += '<span class="' + cls + '"></span>';
                 else html += '<button class="' + cls + '" onclick="selectDate(\'' + key + '\')" aria-label="' + key + '"></button>';
             }
+            const totalCells = first.getDay() + daysInMonth;
+            for (let i = totalCells; i % 7 !== 0; i++) html += '<span class="yg-cell blank"></span>';
             html += '</div></div>';
         }
         html += '</div>';
@@ -3113,14 +3289,44 @@
         if (kind === 'bars') {
             return '<svg class="w-art" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" fill="rgba(255,255,255,0.13)" aria-hidden="true"><rect x="40" y="430" width="60" height="270"/><rect x="130" y="330" width="60" height="370"/><rect x="220" y="230" width="60" height="470"/><rect x="310" y="380" width="60" height="320"/></svg>';
         }
+        if (kind === 'glow') {
+            return '<svg class="w-art" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="200" cy="330" r="250" fill="rgba(255,255,255,0.07)"/><circle cx="200" cy="330" r="165" fill="rgba(255,255,255,0.08)"/><circle cx="330" cy="110" r="90" fill="rgba(255,255,255,0.06)"/><circle cx="60" cy="610" r="70" fill="rgba(255,255,255,0.05)"/></svg>';
+        }
+        if (kind === 'calgrid') {
+            let cells = '';
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 7; c++) {
+                    cells += '<rect x="' + (52 + c * 44) + '" y="' + (215 + r * 44) + '" width="30" height="30" rx="7"/>';
+                }
+            }
+            return '<svg class="w-art" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" fill="rgba(255,255,255,0.10)" aria-hidden="true">' + cells + '</svg>';
+        }
+        if (kind === 'laurel') {
+            const leaf = (x, y, rot) => '<ellipse cx="' + x + '" cy="' + y + '" rx="15" ry="6.5" transform="rotate(' + rot + ' ' + x + ' ' + y + ')"/>';
+            let leaves = '';
+            [[118, 512, -38], [104, 462, -52], [104, 408, -70], [118, 356, -88], [282, 512, 218], [296, 462, 232], [296, 408, 250], [282, 356, 268]].forEach(p => { leaves += leaf(p[0], p[1], p[2]); });
+            return '<svg class="w-art" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" fill="rgba(255,255,255,0.13)" stroke="rgba(255,255,255,0.16)" stroke-width="1" aria-hidden="true">'
+                + '<path d="M126 540 C 96 470, 96 400, 124 322" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="3"/>'
+                + '<path d="M274 540 C 304 470, 304 400, 276 322" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="3"/>'
+                + leaves + '</svg>';
+        }
         if (kind === 'shapes') {
             return '<svg class="w-art" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3" aria-hidden="true"><circle cx="60" cy="120" r="26"/><rect x="300" y="90" width="42" height="42" transform="rotate(20 321 111)"/><path d="M52 560l24 40h-48z"/><circle cx="330" cy="580" r="18"/><rect x="180" y="40" width="26" height="26" transform="rotate(-15 193 53)"/><path d="M330 300l16 26h-32z"/></svg>';
         }
         return wIconArt(kind);
     }
 
-    function wSlide(idx, art, badgeIcon, kicker, bigHtml, labelHtml, extraHtml) {
-        const pal = W_PALETTES[idx % W_PALETTES.length];
+    /* V4.1: habit colors, same palette as the habit cards (.bg-water etc).
+       The strongest-habit slide is themed with the winning habit's color. */
+    const W_HABIT_COLORS = { water: '#5AC8FA', veggies: '#34C759', fruits: '#FF3B30', snacks: '#AF52DE' };
+    function wShade(hex, f) {
+        const n = parseInt(hex.slice(1), 16);
+        const c = v => Math.max(0, Math.min(255, Math.round(v * f)));
+        return '#' + [c(n >> 16), c((n >> 8) & 255), c(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function wSlide(idx, art, badgeIcon, kicker, bigHtml, labelHtml, extraHtml, paletteOverride) {
+        const pal = paletteOverride || W_PALETTES[idx % W_PALETTES.length];
         return '<section class="w-slide" style="background:linear-gradient(165deg,' + pal[0] + ',' + pal[1] + ');">'
             + wArt(art)
             + (badgeIcon ? '<div class="w-icon-badge">' + icon(badgeIcon, 34) + '</div>' : '')
@@ -3153,41 +3359,54 @@
             wBigCount(u.totalExercises, ''),
             'Exercises logged, across ' + u.distinctExercises + ' different movements.'));
         if (u.topExercise) {
+            let mentions = '';
+            const runners = (u.topExercises || []).slice(1, 3);
+            if (runners.length) {
+                mentions = '<div class="w-honorable"><div class="w-honorable-title">Honorable mentions</div>'
+                    + runners.map(r => '<div class="w-mention-row"><span>' + escapeHtml(r.name) + '</span><b>' + r.count + 'x</b></div>').join('')
+                    + '</div>';
+            }
             slides.push(wSlide(slides.length, 'star', 'star', 'Top exercise',
                 wBigText(escapeHtml(u.topExercise.name)),
-                'Your most-done exercise, logged ' + u.topExercise.count + ' times.'));
-        }
-        if (u.cardioMinutes > 0) {
-            slides.push(wSlide(slides.length, 'field', 'clock', 'Cardio minutes',
-                wBigCount(u.cardioMinutes, 'min'),
-                'Of cardio logged with minutes, across ' + u.cardioSessions + ' sessions.'));
-        } else {
-            slides.push(wSlide(slides.length, 'field', 'clock', 'Cardio minutes',
-                wBigText('Starting now'),
-                'No cardio minutes were recorded in the past year, because minutes only started being tracked recently. This one builds from here. Nothing was back-filled or guessed.'));
+                'Your most-done exercise, logged ' + u.topExercise.count + ' times.',
+                mentions));
         }
         if (u.bestHabit) {
             const chip = (icn, val) => '<div class="w-habit-chip">' + icon(icn, 20) + '<span>' + val + '</span></div>';
-            slides.push(wSlide(slides.length, 'bars', 'salad', 'Strongest habit',
+            const habitColor = W_HABIT_COLORS[u.bestHabit.key] || '#34C759';
+            slides.push(wSlide(slides.length, 'glow', 'salad', 'Strongest habit',
                 wBigText(escapeHtml(u.bestHabit.label)),
                 'Your strongest habit, with ' + u.bestHabit.total + ' total.',
-                '<div class="w-habit-row">' + chip('droplet', u.habitTotals.water) + chip('leaf', u.habitTotals.veggies) + chip('apple', u.habitTotals.fruits) + chip('snack', u.habitTotals.snacks) + '</div>'));
+                '<div class="w-habit-row">' + chip('droplet', u.habitTotals.water) + chip('leaf', u.habitTotals.veggies) + chip('apple', u.habitTotals.fruits) + chip('snack', u.habitTotals.snacks) + '</div>',
+                [habitColor, wShade(habitColor, 0.62)]));
         }
         if (u.bestMonth) {
             let label = 'Your best month, with ' + u.bestMonth.activeDays + ' active days.';
             if (u.bestDay && u.bestDay.count > 0) label += ' Biggest day: ' + u.bestDay.count + ' exercises on ' + escapeHtml(u.bestDay.iso) + '.';
-            slides.push(wSlide(slides.length, 'calendar', 'calendar', 'Best month',
+            slides.push(wSlide(slides.length, 'calgrid', 'calendar', 'Best month',
                 wBigText(escapeHtml(u.bestMonth.label)), label));
         }
         if (f.mostConsistent) {
             const row = (icn, lbl, val) => '<div class="w-super-row"><span class="w-sr-label">' + icon(icn, 16) + ' ' + lbl + '</span><b>' + val + '</b></div>';
-            slides.push(wSlide(slides.length, 'trophy', 'trophy', 'Family superlatives',
-                wBigText('The family board'),
+            slides.push(wSlide(slides.length, 'laurel', 'trophy', 'Athlete superlatives',
+                wBigText('The athlete board'),
                 '',
                 row('calendar', 'Most consistent', escapeHtml(f.mostConsistent.name) + ' (' + f.mostConsistent.value + ' days)')
                 + row('flame', 'Biggest streak', escapeHtml(f.biggestStreak.name) + ' (' + f.biggestStreak.value + ' days)')
                 + row('target', 'Most varied', escapeHtml(f.mostVaried.name) + ' (' + f.mostVaried.value + ' movements)')
-                + row('dumbbell', 'Family total', f.totalExercises + ' exercises, ' + f.activeDays + ' active days')));
+                + row('dumbbell', 'Athlete total', f.totalExercises + ' exercises, ' + f.activeDays + ' active days')));
+        }
+        /* V4.1: cardio is the closer teaser. Cardio minutes were not tracked
+           in 2026, so instead of a mid-story stat it ends the story as a
+           look at what is coming to NogueraFit in 2027. */
+        if (u.cardioMinutes > 0) {
+            slides.push(wSlide(slides.length, 'field', 'clock', 'Coming in 2027',
+                wBigText("What's coming to<br>NogueraFit in 2027"),
+                'Cardio tracking. You logged ' + u.cardioMinutes + ' minutes across ' + u.cardioSessions + ' sessions once minutes started being tracked. In 2027 it gets the full treatment: minutes, sessions and a cardio view of your year.'));
+        } else {
+            slides.push(wSlide(slides.length, 'field', 'clock', 'Coming in 2027',
+                wBigText("What's coming to<br>NogueraFit in 2027"),
+                'Cardio tracking. Minutes were not tracked in 2026, so there is no cardio number in this Wrapped. Next year, cardio minutes and sessions get tracked all year and earn their own slide.'));
         }
         slides.push(wSlide(slides.length, 'shapes', 'gift', 'That is your Wrapped',
             wBigText('Share it with the family'),
@@ -3265,22 +3484,47 @@
             + '</section>';
     }
 
+    /* --- Wrapped history cache (V4.1) ---
+       Opening Wrapped must not re-pull history every time. Rule:
+       reuse the rows already loaded this session and open instantly.
+       Fetch only when nothing has loaded yet, or when the cache was
+       invalidated by a successful sync of a new log (syncToCloud /
+       flushPendingSync call invalidateWrappedHistory). The challenge
+       loader's fresh fetch also refreshes this cache. No manual
+       refresh button. */
+    let wrappedRowsCache = null;
+    let wrappedRowsStale = true;
+    function invalidateWrappedHistory() { wrappedRowsStale = true; }
+    function wrappedRowsReady(prefetched) {
+        if (Array.isArray(prefetched)) return true;
+        if (!wrappedRowsStale && Array.isArray(wrappedRowsCache)) return true;
+        if (!Array.isArray(wrappedRowsCache) && Array.isArray(cloudRowsCache)) return true;
+        return false;
+    }
+    async function getWrappedRows(prefetched) {
+        if (Array.isArray(prefetched)) { wrappedRowsCache = prefetched; wrappedRowsStale = false; return prefetched; }
+        if (!wrappedRowsStale && Array.isArray(wrappedRowsCache)) return wrappedRowsCache;
+        if (!Array.isArray(wrappedRowsCache) && Array.isArray(cloudRowsCache)) {
+            wrappedRowsCache = cloudRowsCache; wrappedRowsStale = false; return wrappedRowsCache;
+        }
+        const res = await fetch(API_URL + "?action=history");
+        if (!res.ok) throw new Error('history HTTP ' + res.status);
+        const rows = await res.json();
+        if (!Array.isArray(rows)) throw new Error('history was not a list');
+        wrappedRowsCache = rows; wrappedRowsStale = false;
+        return rows;
+    }
+
     async function openWrapped(prefetchedRows) {
         if (!currentUser) { openUserModal(); return; }
         const overlay = document.getElementById('wrapped-overlay');
         wOpen = true;
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
-        wMessageSlide('gift', 'Loading your history...', false);
+        if (!wrappedRowsReady(prefetchedRows)) wMessageSlide('gift', 'Loading your history...', false);
         wStartLoop();
         try {
-            let rows = prefetchedRows;
-            if (!Array.isArray(rows)) {
-                const res = await fetch(API_URL + "?action=history");
-                if (!res.ok) throw new Error('history HTTP ' + res.status);
-                rows = await res.json();
-            }
-            if (!Array.isArray(rows)) throw new Error('history was not a list');
+            const rows = await getWrappedRows(prefetchedRows);
             setWrappedYearFromRows(rows);
             const data = computeWrapped(rows, currentUser);
             wrappedCache = data;
@@ -3439,9 +3683,7 @@
         if (!currentUser) { openUserModal(); return; }
         if (wrappedCache && wrappedCache.user) { shareWrapped(); return; }
         try {
-            const res = await fetch(API_URL + "?action=history");
-            if (!res.ok) throw new Error('history HTTP ' + res.status);
-            const rows = await res.json();
+            const rows = await getWrappedRows();
             setWrappedYearFromRows(rows);
             const data = computeWrapped(rows, currentUser);
             if (!data.user || data.user.activeDays === 0) { alert('No Wrapped to share yet. Log a workout first.'); return; }
