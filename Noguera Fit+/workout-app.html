@@ -441,6 +441,34 @@
 
         .chart-section { background: #F9F9F9; border-radius: 18px; padding: 16px 16px 12px; margin-top: 14px; }
         #stats-wrapped-root .stats-grid { margin-top: 14px; }
+        .an-note { font-size: 13px; color: #8E8E93; font-weight: 600; margin-top: 8px; line-height: 1.45; }
+        .an-empty { text-align: center; padding: 14px; color: #8E8E93; font-size: 14px; font-weight: 600; }
+        .an-bar-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        .an-bar-label { width: 86px; font-size: 12.5px; font-weight: 700; color: #636366; flex: none; }
+        .an-bar-track { flex: 1; height: 16px; background: #E9E9EE; border-radius: 8px; overflow: hidden; }
+        .an-bar-fill { height: 100%; border-radius: 8px; transition: width 0.6s ease; }
+        .an-bar-val { width: 30px; text-align: right; font-weight: 800; font-size: 15px; flex: none; }
+        .an-delta { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; border-radius: 999px; padding: 6px 12px; margin-top: 12px; }
+        .an-flex { display: flex; align-items: center; gap: 16px; }
+        .an-legend { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+        .an-legend-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; }
+        .an-dot { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+        .an-legend-pct { margin-left: auto; font-weight: 800; }
+        .an-chips { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 8px 0 2px; }
+        .an-chip { background: white; border-radius: 14px; padding: 12px 16px; font-weight: 800; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; }
+        .an-plus { width: 30px; height: 30px; border-radius: 50%; background: #007AFF; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex: none; }
+        .an-big { font-size: 40px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+        .an-vs { display: flex; gap: 12px; }
+        .an-vs-box { flex: 1; background: white; border-radius: 16px; padding: 14px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .an-vs-pct { font-size: 30px; font-weight: 900; letter-spacing: -0.5px; }
+        .an-vs-label { font-size: 12px; font-weight: 700; color: #8E8E93; margin-top: 4px; line-height: 1.35; }
+        .an-fam-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+        .an-avatar { width: 42px; height: 42px; border-radius: 50%; color: white; font-weight: 900; font-size: 17px; display: flex; align-items: center; justify-content: center; flex: none; }
+        .an-gap { display: flex; align-items: center; gap: 10px; padding: 10px 0 2px; }
+        .an-gap-dot { width: 14px; height: 14px; border-radius: 50%; background: #34C759; flex: none; }
+        .an-gap-line { flex: 1; border-top: 3px dashed #C7C7CC; position: relative; height: 0; }
+        .an-gap-badge { position: absolute; left: 50%; top: -13px; transform: translateX(-50%); background: #FF9500; color: white; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+        .an-gap-date { font-size: 12.5px; font-weight: 800; color: #636366; text-align: center; flex: none; }
         .chart-title { font-size: 12px; font-weight: 700; color: #8E8E93; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.5px; }
         .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 90px; }
         .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
@@ -1197,6 +1225,16 @@
                     <div class="chart-title">When you log</div>
                     <div id="stats-logtime-chart"></div>
                 </div>
+
+                <div class="chart-section"><div class="chart-title">Momentum</div><div id="stats-momentum"></div></div>
+                <div class="chart-section"><div class="chart-title">Muscle balance</div><div id="stats-muscle"></div></div>
+                <div class="chart-section"><div class="chart-title">Active days by month</div><div id="stats-monthly"></div></div>
+                <div class="chart-section"><div class="chart-title">Home vs gym</div><div id="stats-homegym"></div></div>
+                <div class="chart-section"><div class="chart-title">Favorite pairing</div><div id="stats-pairing"></div></div>
+                <div class="chart-section"><div class="chart-title">New moves</div><div id="stats-newmoves"></div></div>
+                <div class="chart-section"><div class="chart-title">Water and tomorrow</div><div id="stats-habitlink"></div></div>
+                <div class="chart-section"><div class="chart-title">Family overlap</div><div id="stats-family"></div></div>
+                <div class="chart-section"><div class="chart-title">The comeback</div><div id="stats-comeback"></div></div>
 
                 <div id="stats-wrapped-root"></div>
             </div>
@@ -2098,6 +2136,7 @@
 
         renderWrappedStats();
         renderStatsPatternCharts();
+        renderStatsAnalytics();
 
         if (isHistoryLoading) return;
 
@@ -3440,7 +3479,7 @@
             const key = row.name + '|' + iso;
             if (!byKey[key] || ts >= byKey[key].ts) {
                 const parsed = parseWrappedWorkout(row.workout);
-                byKey[key] = { name: row.name, iso: iso, ts: ts, exercises: parsed.exercises, habits: parsed.habits, restDay: parsed.restDay };
+                byKey[key] = { name: row.name, iso: iso, ts: ts, location: row.location || '', exercises: parsed.exercises, habits: parsed.habits, restDay: parsed.restDay };
             }
         });
         return Object.values(byKey);
@@ -3538,6 +3577,266 @@
         return stats;
     }
 
+
+    /* --- Analytics (v4.13): one compute, Stats sections + Wrapped slides --- */
+    function exerciseGroup(name) {
+        const hit = exerciseDB.find(e => e.name === name);
+        if (hit) return hit.type;
+        const n = String(name || '').toLowerCase();
+        if (/yoga|pilates|stretch|mobility/.test(n)) return 'studio';
+        if (/run|bike|cycling|swim|stair|cardio|soccer|walk|row machine|elliptical|jump rope/.test(n)) return 'cardio';
+        if (/plank|crunch|abs|core|sit.?up|leg raise|russian twist/.test(n)) return 'core';
+        if (/squat|lunge|leg|glute|deadlift|calf|hamstring|quad/.test(n)) return 'lower';
+        if (/curl|press|row|pull|push|tricep|bicep|shoulder|chest|lat|dip/.test(n)) return 'upper';
+        return null;
+    }
+    function computeAnalytics(deduped, userName) {
+        const mine = (deduped || []).filter(r => r.name === userName)
+            .slice().sort((a, b) => a.iso < b.iso ? -1 : 1);
+        const active = mine.filter(r => r.exercises.length > 0);
+        const today = chTodayKey();
+        const a = { activeDays: active.length };
+        // Momentum
+        const inWin = (r, from, to) => r.iso > from && r.iso <= to;
+        a.momentum = {
+            last30: active.filter(r => inWin(r, chAddDays(today, -30), today)).length,
+            prior30: active.filter(r => inWin(r, chAddDays(today, -60), chAddDays(today, -30))).length
+        };
+        // Comeback: longest gap between active days
+        a.comeback = null;
+        for (let i = 1; i < active.length; i++) {
+            const diff = chDiffDays(active[i - 1].iso, active[i].iso);
+            if (!a.comeback || diff > a.comeback.gapDays) {
+                a.comeback = { gapDays: diff, fromIso: active[i - 1].iso, returnIso: active[i].iso };
+            }
+        }
+        // Muscle balance
+        a.groups = { upper: 0, lower: 0, core: 0, cardio: 0, studio: 0 };
+        a.groupTotal = 0;
+        active.forEach(r => r.exercises.forEach(ex => {
+            const g = exerciseGroup(ex.name);
+            if (g && a.groups[g] !== undefined) { a.groups[g]++; a.groupTotal++; }
+        }));
+        // Home vs gym
+        a.locations = { home: 0, gym: 0 };
+        active.forEach(r => { if (a.locations[r.location] !== undefined) a.locations[r.location]++; });
+        // Favorite pairing
+        const pairCounts = {};
+        active.forEach(r => {
+            const names = Array.from(new Set(r.exercises.map(e => e.name))).sort();
+            for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+                const k = names[i] + '||' + names[j];
+                pairCounts[k] = (pairCounts[k] || 0) + 1;
+            }
+        });
+        a.pairing = null;
+        Object.keys(pairCounts).forEach(k => {
+            if (!a.pairing || pairCounts[k] > a.pairing.count) {
+                const parts = k.split('||');
+                a.pairing = { first: parts[0], second: parts[1], count: pairCounts[k] };
+            }
+        });
+        // New moves
+        const firstSeen = {};
+        active.forEach(r => r.exercises.forEach(ex => {
+            if (!firstSeen[ex.name] || r.iso < firstSeen[ex.name]) firstSeen[ex.name] = r.iso;
+        }));
+        const year = String(new Date().getFullYear());
+        a.newMoves = Object.keys(firstSeen)
+            .filter(n => firstSeen[n].slice(0, 4) === year)
+            .map(n => ({ name: n, iso: firstSeen[n] }))
+            .sort((x, y) => x.iso < y.iso ? 1 : -1);
+        a.newMovesYear = year;
+        // Habit link: water goal today, workout tomorrow
+        const activeSet = new Set(active.map(r => r.iso));
+        let hitN = 0, hitNext = 0, missN = 0, missNext = 0;
+        mine.forEach(r => {
+            const next = chAddDays(r.iso, 1);
+            if (next > today) return;
+            if ((r.habits.water || 0) >= 8) { hitN++; if (activeSet.has(next)) hitNext++; }
+            else { missN++; if (activeSet.has(next)) missNext++; }
+        });
+        a.habitLink = { hitN: hitN, hitNext: hitNext, missN: missN, missNext: missNext };
+        // Family overlap
+        const myDays = {};
+        active.forEach(r => { myDays[r.iso] = r.ts || 0; });
+        const others = {};
+        (deduped || []).forEach(r => {
+            if (r.name === userName || r.exercises.length === 0) return;
+            if (!others[r.name]) others[r.name] = { name: r.name, shared: 0, userFirst: 0, timed: 0 };
+            if (myDays[r.iso] !== undefined) {
+                others[r.name].shared++;
+                if (myDays[r.iso] && r.ts) {
+                    others[r.name].timed++;
+                    if (myDays[r.iso] < r.ts) others[r.name].userFirst++;
+                }
+            }
+        });
+        a.familyOverlap = Object.values(others).filter(o => o.shared > 0)
+            .sort((x, y) => y.shared - x.shared).slice(0, 3);
+        // Monthly active days, last 12 months
+        a.monthly = [];
+        const now = new Date();
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            a.monthly.push({
+                key: key,
+                label: d.toLocaleDateString('en-US', { month: 'short' }),
+                count: active.filter(r => r.iso.slice(0, 7) === key).length
+            });
+        }
+        return a;
+    }
+    function heatColor(share, maxShare) {
+        if (!maxShare || share <= 0) return '#E5E5EA';
+        const t = Math.min(1, share / maxShare);
+        const from = [255, 232, 214], to = [215, 0, 21];
+        const c = from.map((v, i) => Math.round(v + (to[i] - v) * t));
+        return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+    }
+    function muscleSvg(a, height) {
+        const labels = { upper: 'Upper body', lower: 'Legs', core: 'Core', cardio: 'Cardio', studio: 'Studio' };
+        const shares = {};
+        let maxShare = 0;
+        Object.keys(labels).forEach(g => {
+            shares[g] = a.groupTotal > 0 ? a.groups[g] / a.groupTotal : 0;
+            if (shares[g] > maxShare) maxShare = shares[g];
+        });
+        const col = g => heatColor(shares[g], maxShare);
+        const svg = '<svg viewBox="0 0 120 192" style="height:' + (height || 185) + 'px; width:auto; display:block;" role="img" aria-label="Muscle balance heat map">'
+            + '<ellipse cx="60" cy="180" rx="47" ry="8" fill="' + col('studio') + '"/>'
+            + '<rect x="43" y="106" width="13" height="64" rx="6.5" fill="' + col('lower') + '"/>'
+            + '<rect x="64" y="106" width="13" height="64" rx="6.5" fill="' + col('lower') + '"/>'
+            + '<rect x="21" y="46" width="11" height="58" rx="5.5" fill="' + col('upper') + '" transform="rotate(11 26 48)"/>'
+            + '<rect x="88" y="46" width="11" height="58" rx="5.5" fill="' + col('upper') + '" transform="rotate(-11 94 48)"/>'
+            + '<rect x="39" y="40" width="42" height="38" rx="13" fill="' + col('upper') + '"/>'
+            + '<rect x="39" y="76" width="42" height="36" rx="12" fill="' + col('core') + '"/>'
+            + '<circle cx="60" cy="24" r="13" fill="#C7C7CC"/>'
+            + '<path d="M60 66c-2.2-4.4-8.6-5-11-1.6-2.2 3.1-.6 7.4 2.6 10.2L60 82l8.4-7.4c3.2-2.8 4.8-7.1 2.6-10.2C68.6 61 62.2 61.6 60 66z" fill="' + col('cardio') + '" stroke="white" stroke-width="2"/>'
+            + '</svg>';
+        const legend = Object.keys(labels).map(g =>
+            '<div class="an-legend-row"><span class="an-dot" style="background:' + col(g) + ';"></span>'
+            + labels[g] + '<span class="an-legend-pct">' + Math.round(shares[g] * 100) + '%</span></div>').join('');
+        return { svg: svg, legend: legend, shares: shares, labels: labels };
+    }
+    function anEmpty(text) { return '<div class="an-empty">' + text + '</div>'; }
+    function renderStatsAnalytics() {
+        const ids = ['stats-momentum', 'stats-muscle', 'stats-monthly', 'stats-homegym', 'stats-pairing', 'stats-newmoves', 'stats-habitlink', 'stats-family', 'stats-comeback'];
+        const els = {};
+        ids.forEach(id => { els[id] = document.getElementById(id); });
+        if (!els['stats-momentum']) return;
+        const rows = Array.isArray(cloudRowsCache) ? cloudRowsCache : null;
+        if (!currentUser || !rows) {
+            const msg = anEmpty(currentUser ? 'Loading...' : 'Select an athlete to see this.');
+            ids.forEach(id => { if (els[id]) els[id].innerHTML = msg; });
+            if (currentUser && !rows) loadCloudHistoryForUser();
+            return;
+        }
+        const a = computeWrapped(rows, currentUser).analytics;
+        if (!a || a.activeDays === 0) {
+            const msg = anEmpty('Log a workout and this will fill in.');
+            ids.forEach(id => { if (els[id]) els[id].innerHTML = msg; });
+            return;
+        }
+        // Momentum
+        const m = a.momentum, mMax = Math.max(m.last30, m.prior30, 1), delta = m.last30 - m.prior30;
+        const bar = (label, val, color) => '<div class="an-bar-row"><span class="an-bar-label">' + label + '</span>'
+            + '<span class="an-bar-track"><span class="an-bar-fill" style="display:block; width:' + Math.round(val / mMax * 100) + '%; background:' + color + ';"></span></span>'
+            + '<span class="an-bar-val">' + val + '</span></div>';
+        const deltaHtml = delta === 0
+            ? '<span class="an-delta" style="background:#E9E9EE; color:#636366;">Holding steady</span>'
+            : '<span class="an-delta" style="background:' + (delta > 0 ? '#E3F6E8; color:#248A3D' : '#FFE9E4; color:#C93400') + ';">'
+              + (delta > 0 ? 'Up ' + delta : 'Down ' + Math.abs(delta)) + ' active ' + (Math.abs(delta) === 1 ? 'day' : 'days') + '</span>';
+        els['stats-momentum'].innerHTML = bar('Last 30 days', m.last30, '#34C759') + bar('30 before', m.prior30, '#C7C7CC')
+            + deltaHtml + '<div class="an-note">Active days, this month against the month before.</div>';
+        // Muscle balance
+        if (a.groupTotal > 0) {
+            const ms = muscleSvg(a, 185);
+            els['stats-muscle'].innerHTML = '<div class="an-flex" style="justify-content:center;">' + ms.svg
+                + '<div class="an-legend" style="max-width:190px;">' + ms.legend + '</div></div>'
+                + '<div class="an-note">Redder means you train it more. The heart is cardio, the mat is studio work.</div>';
+        } else els['stats-muscle'].innerHTML = anEmpty('No grouped exercises logged yet.');
+        // Monthly line
+        const maxM = Math.max.apply(null, a.monthly.map(x => x.count).concat([1]));
+        const W = 320, H = 104, padX = 14, top = 16, base = 82;
+        const pts = a.monthly.map((x, i) => {
+            const px = padX + i * (W - padX * 2) / 11;
+            const py = base - (x.count / maxM) * (base - top);
+            return { x: px, y: py, label: x.label, count: x.count };
+        });
+        const line = pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+        const area = padX + ',' + base + ' ' + line + ' ' + (W - padX) + ',' + base;
+        els['stats-monthly'].innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:auto; display:block;">'
+            + '<polygon points="' + area + '" fill="rgba(0,122,255,0.14)"/>'
+            + '<polyline points="' + line + '" fill="none" stroke="#007AFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
+            + pts.map(p => '<circle cx="' + p.x + '" cy="' + p.y + '" r="3" fill="#007AFF"/>'
+                + (p.count === maxM && p.count > 0 ? '<text x="' + p.x + '" y="' + (p.y - 7) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#007AFF">' + p.count + '</text>' : '')
+                + '<text x="' + p.x + '" y="' + (H - 4) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8E8E93">' + p.label[0] + '</text>').join('')
+            + '</svg><div class="an-note">Your busiest month hit ' + maxM + ' active ' + (maxM === 1 ? 'day' : 'days') + '.</div>';
+        // Home vs gym donut
+        const locTotal = a.locations.home + a.locations.gym;
+        if (locTotal > 0) {
+            const homePct = Math.round(a.locations.home / locTotal * 100);
+            const circ = 2 * Math.PI * 34;
+            els['stats-homegym'].innerHTML = '<div class="an-flex" style="justify-content:center;">'
+                + '<svg viewBox="0 0 90 90" style="width:104px; height:104px;">'
+                + '<circle cx="45" cy="45" r="34" fill="none" stroke="#FF9500" stroke-width="13"/>'
+                + '<circle cx="45" cy="45" r="34" fill="none" stroke="#007AFF" stroke-width="13" stroke-dasharray="' + (circ * homePct / 100) + ' ' + circ + '" transform="rotate(-90 45 45)" stroke-linecap="butt"/>'
+                + '<text x="45" y="50" text-anchor="middle" font-size="17" font-weight="900" fill="#1C1C1E">' + homePct + '%</text></svg>'
+                + '<div class="an-legend" style="max-width:180px;">'
+                + '<div class="an-legend-row"><span class="an-dot" style="background:#007AFF;"></span>Home<span class="an-legend-pct">' + a.locations.home + ' days</span></div>'
+                + '<div class="an-legend-row"><span class="an-dot" style="background:#FF9500;"></span>Gym<span class="an-legend-pct">' + a.locations.gym + ' days</span></div>'
+                + '</div></div>'
+                + '<div class="an-note">' + (homePct >= 50 ? 'Home is your home base.' : 'The gym is your home base.') + '</div>';
+        } else els['stats-homegym'].innerHTML = anEmpty('No location logged yet.');
+        // Favorite pairing
+        if (a.pairing && a.pairing.count >= 2) {
+            els['stats-pairing'].innerHTML = '<div class="an-chips"><span class="an-chip">' + escapeHtml(a.pairing.first) + '</span>'
+                + '<span class="an-plus">+</span><span class="an-chip">' + escapeHtml(a.pairing.second) + '</span></div>'
+                + '<div class="an-note" style="text-align:center;">Done together ' + a.pairing.count + ' times. A classic combo.</div>';
+        } else els['stats-pairing'].innerHTML = anEmpty('Log a few multi-exercise days and your go-to combo will show up here.');
+        // New moves
+        if (a.newMoves.length > 0) {
+            const latest = a.newMoves[0];
+            els['stats-newmoves'].innerHTML = '<div class="an-flex"><span class="an-big">' + a.newMoves.length + '</span>'
+                + '<span style="font-weight:700; color:#636366; font-size:14px; line-height:1.4;">exercises first tried in ' + a.newMovesYear
+                + '<br>Latest: <b style="color:#1C1C1E;">' + escapeHtml(latest.name) + '</b> on ' + escapeHtml(chFmtDate(latest.iso)) + '</span></div>'
+                + (a.newMoves.length > 1 ? '<div class="an-note">Also new: ' + a.newMoves.slice(1, 5).map(x => escapeHtml(x.name)).join(', ') + '.</div>' : '');
+        } else els['stats-newmoves'].innerHTML = anEmpty('No new exercises tried in ' + a.newMovesYear + ' yet.');
+        // Habit link
+        const hl = a.habitLink;
+        if (hl.hitN >= 5 && hl.missN >= 5) {
+            const hitPct = Math.round(hl.hitNext / hl.hitN * 100);
+            const missPct = Math.round(hl.missNext / hl.missN * 100);
+            els['stats-habitlink'].innerHTML = '<div class="an-vs">'
+                + '<div class="an-vs-box"><div class="an-vs-pct" style="color:#007AFF;">' + hitPct + '%</div><div class="an-vs-label">work out the day after hitting 8 glasses of water</div></div>'
+                + '<div class="an-vs-box"><div class="an-vs-pct" style="color:#8E8E93;">' + missPct + '%</div><div class="an-vs-label">work out the day after missing the water goal</div></div></div>'
+                + '<div class="an-note">Just a pattern in your logs, not proof the water did it.</div>';
+        } else els['stats-habitlink'].innerHTML = anEmpty('Needs more logged days on both sides before this means anything. Keep logging water.');
+        // Family overlap
+        if (a.familyOverlap.length > 0) {
+            const colors = ['#007AFF', '#34C759', '#AF52DE'];
+            els['stats-family'].innerHTML = a.familyOverlap.map((o, i) =>
+                '<div class="an-fam-row"><span class="an-avatar" style="background:' + colors[i] + ';">' + escapeHtml(o.name[0]) + '</span>'
+                + '<span style="font-weight:800;">' + escapeHtml(o.name) + '</span>'
+                + '<span style="margin-left:auto; font-weight:700; color:#636366;">' + o.shared + ' shared ' + (o.shared === 1 ? 'day' : 'days') + '</span></div>').join('')
+                + (a.familyOverlap[0].timed >= 3
+                    ? '<div class="an-note">On shared days with ' + escapeHtml(a.familyOverlap[0].name) + ', you log first '
+                      + Math.round(a.familyOverlap[0].userFirst / a.familyOverlap[0].timed * 100) + '% of the time.</div>' : '');
+        } else els['stats-family'].innerHTML = anEmpty('No shared workout days with family yet.');
+        // Comeback
+        if (a.comeback) {
+            const c = a.comeback;
+            els['stats-comeback'].innerHTML = '<div class="an-gap"><span class="an-gap-date">' + escapeHtml(chFmtDate(c.fromIso)) + '</span>'
+                + '<span class="an-gap-dot"></span><span class="an-gap-line"><span class="an-gap-badge">' + c.gapDays + ' day gap</span></span>'
+                + '<span class="an-gap-dot"></span><span class="an-gap-date">' + escapeHtml(chFmtDate(c.returnIso)) + '</span></div>'
+                + '<div class="an-note" style="text-align:center;">'
+                + (c.gapDays >= 10 ? 'Your longest break, and you came back. That is the whole game.'
+                   : 'Your longest break so far. Nice and short.') + '</div>';
+        } else els['stats-comeback'].innerHTML = anEmpty('Needs at least two workout days.');
+    }
+
     function computeWrapped(rows, userName) {
         const deduped = dedupeWrappedRows(rows);
         const byName = {};
@@ -3556,7 +3855,7 @@
             if (!family.biggestStreak || st.longestStreak > family.biggestStreak.value) family.biggestStreak = { name: n, value: st.longestStreak };
             if (!family.mostVaried || st.distinctExercises > family.mostVaried.value) family.mostVaried = { name: n, value: st.distinctExercises };
         });
-        return { user: userName ? (perPerson[userName] || null) : null, family: family };
+        return { user: userName ? (perPerson[userName] || null) : null, family: family, analytics: userName ? computeAnalytics(deduped, userName) : null };
     }
     // --- END WRAPPED LOGIC ---
 
@@ -4319,6 +4618,39 @@
                 wBigText(dayNames[topDow] + 's'),
                 'Your most popular workout day, with ' + u.weekdayCounts[topDow] + ' sessions.'
                 + (hasTime ? ' And you usually log ' + timeNames[topBucket] + '.' : '')));
+        }
+
+        const an = data.analytics;
+        if (an && an.activeDays >= 3) {
+            const dm = an.momentum.last30 - an.momentum.prior30;
+            let mLabel = an.momentum.last30 + ' active days in the last 30, against ' + an.momentum.prior30 + ' in the 30 before.';
+            if (an.comeback && an.comeback.gapDays >= 10) {
+                mLabel += ' And after your longest break, ' + an.comeback.gapDays + ' days, you came back on ' + escapeHtml(wFmtDate(an.comeback.returnIso)) + '.';
+            }
+            slides.push(wSlide(slides.length, 'rings', 'flame', 'Your momentum',
+                wBigText(dm > 0 ? 'Heating up' : dm < 0 ? 'Cooling off' : 'Holding steady'), mLabel));
+            if (an.groupTotal > 0) {
+                const ms = muscleSvg(an, 170);
+                let topG = 'upper';
+                Object.keys(ms.shares).forEach(g => { if (ms.shares[g] > ms.shares[topG]) topG = g; });
+                slides.push(wSlide(slides.length, 'glow', 'dumbbell', 'Muscle balance',
+                    wBigText(ms.labels[topG]),
+                    'Your most trained area, ' + Math.round(ms.shares[topG] * 100) + '% of your exercises. Redder is more.',
+                    '<div style="display:flex; justify-content:center; margin-top:14px; background:rgba(255,255,255,0.92); border-radius:20px; padding:12px 18px;">' + ms.svg + '</div>'));
+            }
+            if (an.pairing && an.pairing.count >= 3) {
+                let pLabel = 'Done together ' + an.pairing.count + ' times.';
+                if (an.newMoves.length >= 3) pLabel += ' You also tried ' + an.newMoves.length + ' new exercises in ' + an.newMovesYear + '.';
+                slides.push(wSlide(slides.length, 'star', 'target', 'Favorite pairing',
+                    wBigText(escapeHtml(an.pairing.first) + ' + ' + escapeHtml(an.pairing.second)), pLabel));
+            }
+            if (an.familyOverlap.length > 0 && an.familyOverlap[0].shared >= 3) {
+                const top = an.familyOverlap[0];
+                let fLabel = 'You worked out on the same day ' + top.shared + ' times.';
+                if (top.timed >= 3) fLabel += ' You log first ' + Math.round(top.userFirst / top.timed * 100) + '% of those days.';
+                slides.push(wSlide(slides.length, 'laurel', 'users', 'Workout buddy',
+                    wBigText(escapeHtml(top.name)), fLabel));
+            }
         }
         /* V4.5: cardio comparison slide, only when cardio was logged. */
         if (u.cardioMinutes > 0) {
