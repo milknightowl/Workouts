@@ -554,6 +554,13 @@
         body.wrapped-gate-active .top-nav, body.wrapped-gate-active .app-content, body.wrapped-gate-active #onboarding-screen, body.wrapped-gate-active #welcome-splash { visibility: hidden; }
         .w-style-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
         .w-style-btn { background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.45); padding: 10px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .w-cover-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; max-height: 300px; overflow-y: auto; width: 100%; padding: 2px; }
+        .w-cover-cell { position: relative; border: 3px solid transparent; border-radius: 12px; overflow: hidden; padding: 0; cursor: pointer; background: none; aspect-ratio: 1.2; }
+        .w-cover-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .w-cover-cell.sel { border-color: #FFD60A; }
+        .w-cover-rec { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.62); color: #FFD60A; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; padding: 3px 2px; text-align: center; }
+        .w-cover-name { margin-top: 10px; font-size: 13px; font-weight: 700; opacity: 0.92; }
+
         /* --- V4.2: CHALLENGE CARD + SETUP SHEET --- */
         .challenge-card { padding: 16px 18px; margin-bottom: 15px; }
         .challenge-head { display: flex; align-items: center; gap: 8px; }
@@ -3886,10 +3893,7 @@
             wBigText('Share it with the family'),
             'Send your Wrapped to the family group chat.',
             '<button class="w-btn" onclick="shareWrapped()">' + icon('share', 19) + ' Share my Wrapped</button>'
-            + '<div class="w-style-row"><span style="width:100%; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; opacity:0.85;">Pick a cover style</span>'
-            + '<button type="button" class="w-style-btn" onclick="shareWrappedWithStyle(\'funny\')">Funny cover</button>'
-            + '<button type="button" class="w-style-btn" onclick="shareWrappedWithStyle(\'aesthetic\')">Aesthetic cover</button>'
-            + '<button type="button" class="w-style-btn" onclick="shareWrappedWithStyle(\'realistic\')">Realistic cover</button></div>'
+            + coverCatalogueHtml()
             + '<button class="w-btn ghost" onclick="downloadWrappedCover()">Save cover image</button>'));
         return slides;
     }
@@ -4134,22 +4138,76 @@
        use them for now; everyone else keeps the ?wrapped= link, which
        still works and lands on the gate above. Default style: aesthetic. */
     const WRAPPED_RICH_NAMES = ['Mami', 'Papi', 'Ceci', 'Caro'];
-    let wrappedShareStyle = 'aesthetic';
+    const WRAPPED_COVER_PICS = [
+        { id: 'arnold', label: 'Arnold curls', thumb: 'https://i.pinimg.com/236x/06/0e/4c/060e4c7d86a429a2b5db44f392cdef70.jpg' },
+        { id: 'squatbook', label: 'Vintage squat', thumb: 'https://i.pinimg.com/236x/8b/47/21/8b47211bdd11b53375d3053118726e26.jpg' },
+        { id: 'marilyn', label: 'Marilyn barbell', thumb: 'https://i.pinimg.com/236x/77/4f/cf/774fcf625a696dd5bc7c5d15e6ecbbcf.jpg' },
+        { id: 'naomi', label: 'Naomi and cheetah', thumb: 'https://i.pinimg.com/236x/a5/35/1d/a5351ddc81bfc1ae04bc2f015f51065b.jpg' },
+        { id: 'runners', label: 'Runners print', thumb: 'https://i.pinimg.com/236x/04/2a/fa/042afa5de0c27387ca064625b4430c37.jpg' },
+        { id: 'mamimoody', label: 'Moody yoga', thumb: 'https://i.pinimg.com/236x/97/ca/c5/97cac571a6630a3fabaddaf6510c6c13.jpg' },
+        { id: 'caroduo', label: 'Reformer duo', thumb: 'https://i.pinimg.com/236x/3e/5f/5d/3e5f5d48dd53060172898facec4b95bb.jpg' },
+        { id: 'pushup', label: 'Push-up in pink', thumb: 'https://i.pinimg.com/236x/d0/14/db/d014dbd7674280dd225ec29eec78d193.jpg' },
+        { id: 'frog', label: 'Goblet frog', thumb: 'https://i.pinimg.com/236x/4c/f1/5e/4cf15ebd31a31ad7e567aede0ff15b3e.jpg' },
+        { id: 'headstand', label: 'Road headstand', thumb: 'https://i.pinimg.com/236x/7d/c5/4a/7dc54aecb15677c68c88b54b53d593e2.jpg' },
+        { id: 'yogaclass', label: 'Vintage yoga class', thumb: 'https://i.pinimg.com/236x/84/3e/89/843e8987fe056923baa97d0ff702cbbd.jpg' },
+        { id: 'piggy', label: 'Miss Piggy pilates', thumb: 'https://i.pinimg.com/236x/d7/ec/5a/d7ec5a3212bc0aaeae66f010d30296e1.jpg' },
+        { id: 'crunches', label: 'Vintage crunches', thumb: 'https://i.pinimg.com/236x/12/7b/6b/127b6b09ddb3f8c3a639536b3b9baef3.jpg' },
+        { id: 'unicorn', label: 'Reformer unicorn', thumb: 'https://i.pinimg.com/236x/03/ea/a3/03eaa3070591fdc665ff531b8f64fc06.jpg' },
+        { id: 'bulgaria', label: 'Bulgaria calling', thumb: 'https://i.pinimg.com/236x/62/c1/01/62c1017c42e725bba9d9bf2b146c8755.jpg' },
+        { id: 'plate', label: 'Physical culture plate', thumb: 'https://i.pinimg.com/236x/94/0e/3a/940e3a7b29041733df6bf033cb122df6.jpg' },
+        { id: 'messi', label: 'Young Messi', thumb: 'https://i.pinimg.com/236x/43/79/f7/4379f7e0ddf1a7b8f2eb7d9e43b9df42.jpg' },
+        { id: 'hilltown', label: 'Hill town soccer', thumb: 'https://i.pinimg.com/236x/70/7e/50/707e50fe48f3051189f6dcd3b3045147.jpg' },
+        { id: 'maradona', label: 'Young Maradona', thumb: 'https://i.pinimg.com/236x/17/40/03/1740039ba3a6b233c53533037e0b3fbd.jpg' }
+    ];
+    const WRAPPED_COVER_REC = { Mami: 'mamimoody', Papi: 'arnold', Ceci: 'squatbook', Caro: 'caroduo' };
+    let wrappedCoverPic = 'plate';
+    let wrappedCoverUser = null;
     function wrappedSlug(name) {
         return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
     }
-    function wrappedUrlFor(name, style) {
-        const s = ['funny', 'aesthetic', 'realistic'].indexOf(style) >= 0 ? style : 'aesthetic';
+    function wrappedUrlFor(name, pic) {
+        const p = wrappedCoverIds().indexOf(pic) >= 0 ? pic : recommendedCoverFor(name);
         const base = window.location.href.split('?')[0].split('#')[0];
         if (WRAPPED_RICH_NAMES.indexOf(name) < 0) {
             return base + '?wrapped=' + encodeURIComponent(name);
         }
         const dir = base.substring(0, base.lastIndexOf('/') + 1);
-        return dir + 'wrapped/' + wrappedSlug(name) + '-' + s + '.html';
+        return dir + 'wrapped/' + wrappedSlug(name) + '-' + p + '.html';
     }
-    function shareWrappedWithStyle(style) {
-        wrappedShareStyle = ['funny', 'aesthetic', 'realistic'].indexOf(style) >= 0 ? style : 'aesthetic';
-        shareWrapped(wrappedShareStyle);
+    function wrappedCoverIds() { return WRAPPED_COVER_PICS.map(p => p.id); }
+    function recommendedCoverFor(name) {
+        return WRAPPED_COVER_REC[name] || 'plate';
+    }
+    function coverCatalogueHtml() {
+        if (wrappedCoverUser !== currentUser) {
+            wrappedCoverUser = currentUser;
+            wrappedCoverPic = recommendedCoverFor(currentUser);
+        }
+        const rec = recommendedCoverFor(currentUser);
+        let selLabel = '';
+        let cells = '';
+        for (let i = 0; i < WRAPPED_COVER_PICS.length; i++) {
+            const p = WRAPPED_COVER_PICS[i];
+            if (p.id === wrappedCoverPic) selLabel = p.label;
+            cells += '<button type="button" class="w-cover-cell' + (p.id === wrappedCoverPic ? ' sel' : '') + '" data-pic="' + p.id + '" onclick="selectWrappedCover(\'' + p.id + '\')" aria-label="' + p.label + '"><img src="' + p.thumb + '" alt="" loading="lazy">' + (p.id === rec ? '<span class="w-cover-rec">Recommended</span>' : '') + '</button>';
+        }
+        return '<div style="width:100%; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; opacity:0.85; margin-top:16px;">Choose your cover</div>'
+            + '<div class="w-cover-grid">' + cells + '</div>'
+            + '<div class="w-cover-name" id="w-cover-name">Cover: ' + selLabel + '</div>';
+    }
+    function selectWrappedCover(pic) {
+        wrappedCoverPic = pic;
+        document.querySelectorAll('.w-cover-cell').forEach(c => {
+            c.classList.toggle('sel', c.getAttribute('data-pic') === pic);
+        });
+        const p = WRAPPED_COVER_PICS.find(x => x.id === pic);
+        const el = document.getElementById('w-cover-name');
+        if (el && p) el.textContent = 'Cover: ' + p.label;
+    }
+    function wrappedCoverImageUrl(name, pic) {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        const dir = base.substring(0, base.lastIndexOf('/') + 1);
+        return dir + 'images/wrapped/covers/' + wrappedSlug(name) + '-' + pic + '.jpg';
     }
     function wrappedShareText() {
         if (!wrappedCache || !wrappedCache.user || !currentUser) return '';
@@ -4189,7 +4247,7 @@
                 let stats = u.activeDays + ' active days';
                 if (u.longestStreak > 0) stats += '  \u00B7  ' + u.longestStreak + ' day best streak';
                 ctx.fillText(stats, 60, 492);
-                if (u.topExercise) ctx.fillText('Top workout: ' + u.topExercise.name, 60, 552);
+                /* Cover art never names the top exercise (spec 2026-12-09); it lives in the share text only. */
                 if (canvas.toBlob) canvas.toBlob(b => resolve(b), 'image/png');
                 else resolve(null);
             } catch (e) { console.error('Cover build failed', e); resolve(null); }
@@ -4197,6 +4255,20 @@
     }
 
     async function downloadWrappedCover() {
+        if (WRAPPED_RICH_NAMES.indexOf(currentUser) >= 0) {
+            try {
+                const r = await fetch(wrappedCoverImageUrl(currentUser, wrappedCoverPic));
+                if (r.ok) {
+                    const b = await r.blob();
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(b);
+                    a.download = wrappedSlug(currentUser) + '-noguerafit-2026-cover.jpg';
+                    document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+                    return;
+                }
+            } catch (e) { console.error('Static cover download failed, using canvas', e); }
+        }
         const blob = await buildWrappedCover();
         if (!blob) { alert('Cover image is not ready yet.'); return; }
         try {
@@ -4210,10 +4282,10 @@
         } catch (e) { console.error('Cover download failed', e); }
     }
 
-    async function shareWrapped(style) {
+    async function shareWrapped() {
         if (!wrappedCache || !wrappedCache.user) return;
         const text = wrappedShareText();
-        const url = wrappedUrlFor(currentUser, style || wrappedShareStyle);
+        const url = wrappedUrlFor(currentUser, wrappedCoverPic);
         try {
             const blob = await buildWrappedCover();
             if (blob && navigator.canShare) {
