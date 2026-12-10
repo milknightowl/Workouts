@@ -535,7 +535,7 @@
         .wrapped-banner-title .ic { vertical-align: -0.22em; margin-right: 7px; }
         .wrapped-banner.christmas { background: #FFF8F4; color: #B91C1C; box-shadow: 0 8px 25px rgba(185,28,28,0.16); border: 1px solid #F5D5CE; }
         .wrapped-banner.christmas::before { content: ''; position: absolute; top: 0; bottom: 0; left: 34px; width: 26px; background: linear-gradient(90deg, #DC2626, #EF4444 45%, #DC2626); opacity: 0.92; }
-        .wrapped-banner.christmas::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: linear-gradient(180deg, #DC2626, #EF4444); opacity: 0.92; }
+        .wrapped-banner.christmas::after { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 12px; background: linear-gradient(180deg, #DC2626, #EF4444); opacity: 0.92; }
         .wrapped-banner.christmas .wrapped-banner-text, .wrapped-banner.christmas .wrapped-banner-actions { position: relative; z-index: 1; margin-left: 58px; }
         .wrapped-banner.christmas .wrapped-banner-sub { color: #7F1D1D; opacity: 0.85; }
         .wrapped-banner.christmas .wrapped-banner-btn { background: #DC2626; color: white; }
@@ -939,7 +939,7 @@
             </div>
 
                 <div class="wrapped-banner" id="wrapped-banner">
-                    <div class="wrapped-bow" aria-hidden="true"><svg width="54" height="34" viewBox="0 0 54 34"><path d="M25 15 C14 3 3 4 4 13 C5 21 16 21 25 17 Z" fill="#DC2626"/><path d="M29 15 C40 3 51 4 50 13 C49 21 38 21 29 17 Z" fill="#DC2626"/><path d="M24 18 L17 31 L23 28 L26 32 L27 19 Z" fill="#B91C1C"/><path d="M30 18 L37 31 L31 28 L28 32 L27 19 Z" fill="#B91C1C"/><path d="M8 9 C13 7 19 10 24 14" stroke="#F5C542" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M46 9 C41 7 35 10 30 14" stroke="#F5C542" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="23.5" y="12" width="7" height="9" rx="2.5" fill="#EF4444"/><rect x="25.8" y="12" width="2.4" height="9" fill="#F5C542"/></svg></div>
+                    <div class="wrapped-bow" aria-hidden="true"><svg width="54" height="34" viewBox="0 0 54 34"><path d="M25 15 C14 3 3 4 4 13 C5 21 16 21 25 17 Z" fill="#DC2626"/><path d="M29 15 C40 3 51 4 50 13 C49 21 38 21 29 17 Z" fill="#DC2626"/><path d="M24 18 L17 31 L23 28 L26 32 L27 19 Z" fill="#B91C1C"/><path d="M30 18 L37 31 L31 28 L28 32 L27 19 Z" fill="#B91C1C"/><path d="M24.5 19 L20.5 29.5" stroke="#F5C542" stroke-width="2.2" stroke-linecap="round"/><path d="M29.5 19 L33.5 29.5" stroke="#F5C542" stroke-width="2.2" stroke-linecap="round"/><path d="M8 9 C13 7 19 10 24 14" stroke="#F5C542" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M46 9 C41 7 35 10 30 14" stroke="#F5C542" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="23.5" y="12" width="7" height="9" rx="2.5" fill="#EF4444"/><rect x="25.8" y="12" width="2.4" height="9" fill="#F5C542"/></svg></div>
                     <button class="wrapped-dismiss" onclick="dismissWrapped()" aria-label="Dismiss"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
                     <div class="wrapped-banner-text">
                         <div class="wrapped-banner-title" id="wrapped-banner-title"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="10" width="16.4" height="10" rx="1"/><path d="M12 10v10M3.8 14.8h16.4"/><circle cx="8.6" cy="6.4" r="2.4"/><circle cx="15.4" cy="6.4" r="2.4"/><path d="M10.4 7.8L12 10l1.6-2.2"/></svg> Your NogueraFit <span id="wrapped-year-num">2026</span> Wrapped is ready</div>
@@ -4528,7 +4528,7 @@
        their own og tags and cover art. Only members with a generated page
        use them for now; everyone else keeps the ?wrapped= link, which
        still works and lands on the gate above. Default style: aesthetic. */
-    const WRAPPED_RICH_NAMES = ['Mami', 'Papi', 'Ceci', 'Caro'];
+    const WRAPPED_RICH_NAMES = ['Mami', 'Papi', 'Santi', 'Fran', 'Dana', 'Matu', 'Caro', 'Sofi', 'Andi', 'Meredith', 'Ceci'];
     const WRAPPED_COVER_PICS = [
         { id: 'arnold', label: 'Arnold curls', thumb: 'https://i.pinimg.com/236x/06/0e/4c/060e4c7d86a429a2b5db44f392cdef70.jpg' },
         { id: 'squatbook', label: 'Vintage squat', thumb: 'https://i.pinimg.com/236x/8b/47/21/8b47211bdd11b53375d3053118726e26.jpg' },
