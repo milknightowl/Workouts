@@ -252,15 +252,15 @@
         .top-name { font-size: 15px; color: var(--text-dark); font-weight: 600; }
         .top-count { background: white; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--text-light); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 
-        .lb-headers { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #8E8E93; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid #F2F2F7; padding-bottom: 5px; margin-top: 20px; }
+        .lb-headers { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #8E8E93; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid #F2F2F7; padding: 0 10px 5px; margin-top: 20px; }
         .lb-list { max-height: 250px; overflow-y: auto; }
-        .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #F2F2F7; }
+        .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 10px; border-bottom: 1px solid #F2F2F7; border-radius: 12px; }
         .lb-rank { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-weight: 800; border-radius: 50%; font-size: 13px; margin-right: 8px; }
         .rank-1 { background: #FFD700; color: #B48902; } .rank-2 { background: #C0C0C0; color: #555; } .rank-3 { background: #CD7F32; color: #6A3906; } .rank-low { background: #F2F2F7; color: #8E8E93; font-size: 11px; }
         .lb-details { display: flex; flex-direction: column; }
         .lb-name { font-weight: 700; font-size: 15px; color: #1C1C1E; }
         .lb-sub { font-size: 11px; color: #8E8E93; font-weight: 500; }
-        .lb-stat-box { text-align: right; }
+        .lb-stat-box { text-align: right; min-width: 52px; flex: none; }
         .lb-total-row { border-bottom: none; border-top: 2px solid #F2F2F7; background: #F9F9FB; border-radius: 12px; padding: 12px 10px; margin-top: 6px; }
         .lb-total-label { font-size: 15px; font-weight: 800; color: var(--text-dark); }
         .lb-total-row .lb-val-main { color: var(--ios-blue); }
@@ -439,7 +439,8 @@
         .ring-bg { fill: none; stroke: #E5E5EA; stroke-width: 6; }
         .ring-fill { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 220; transition: stroke-dashoffset 1.2s cubic-bezier(0.34,1,0.64,1); transform: rotate(-90deg); transform-origin: 50% 50%; }
 
-        .chart-section { background: #F9F9F9; border-radius: 18px; padding: 16px 16px 10px; }
+        .chart-section { background: #F9F9F9; border-radius: 18px; padding: 16px 16px 12px; margin-top: 14px; }
+        #stats-wrapped-root .stats-grid { margin-top: 14px; }
         .chart-title { font-size: 12px; font-weight: 700; color: #8E8E93; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.5px; }
         .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 90px; }
         .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
@@ -1186,6 +1187,15 @@
                             <div class="bar-col"><div class="skeleton-text" style="width:100%;height:20px;border-radius:6px;"></div><div class="skeleton-text" style="width:70%;height:8px;margin-top:4px;"></div></div>
                         </div>
                     </div>
+                </div>
+
+                <div class="chart-section">
+                    <div class="chart-title">Your workout days</div>
+                    <div id="stats-weekday-chart"></div>
+                </div>
+                <div class="chart-section">
+                    <div class="chart-title">When you log</div>
+                    <div id="stats-logtime-chart"></div>
                 </div>
 
                 <div id="stats-wrapped-root"></div>
@@ -2087,6 +2097,7 @@
         const listContainer = document.getElementById('top-workouts-list');
 
         renderWrappedStats();
+        renderStatsPatternCharts();
 
         if (isHistoryLoading) return;
 
@@ -2118,6 +2129,38 @@
        button label follows the same viewed flag as the gate. With no
        athlete selected, openWrapped() itself opens the athlete picker,
        exactly like the banner flow. */
+    function statsPatternBars(labels, counts, color) {
+        const max = Math.max.apply(null, counts.concat([1]));
+        let html = '<div class="bar-chart">';
+        labels.forEach((label, i) => {
+            const h = Math.round((counts[i] / max) * 62);
+            html += '<div class="bar-col"><div class="bar-count">' + counts[i] + '</div>'
+                + '<div class="bar-fill" style="height:' + Math.max(4, h) + 'px; background:' + color + '; opacity:' + (counts[i] === max && counts[i] > 0 ? '1' : '0.55') + ';"></div>'
+                + '<div class="bar-label">' + label + '</div></div>';
+        });
+        return html + '</div>';
+    }
+    function renderStatsPatternCharts() {
+        const wdEl = document.getElementById('stats-weekday-chart');
+        const ltEl = document.getElementById('stats-logtime-chart');
+        if (!wdEl || !ltEl) return;
+        const rows = Array.isArray(cloudRowsCache) ? cloudRowsCache : null;
+        if (!currentUser || !rows) {
+            const msg = '<div style="text-align:center; padding:14px; color:#8E8E93; font-size:14px; font-weight:600;">' + (currentUser ? 'Loading...' : 'Select an athlete to see this.') + '</div>';
+            wdEl.innerHTML = msg; ltEl.innerHTML = msg;
+            if (currentUser && !rows) loadCloudHistoryForUser();
+            return;
+        }
+        const u = computeWrapped(rows, currentUser).user;
+        if (!u || u.activeDays === 0) {
+            const msg = '<div style="text-align:center; padding:14px; color:#8E8E93; font-size:14px; font-weight:600;">Log a workout and your pattern will show up here.</div>';
+            wdEl.innerHTML = msg; ltEl.innerHTML = msg;
+            return;
+        }
+        wdEl.innerHTML = statsPatternBars(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], u.weekdayCounts, '#007AFF');
+        ltEl.innerHTML = statsPatternBars(['Morning', 'Midday', 'Afternoon', 'Evening', 'Night'], u.logTimeCounts, '#AF52DE');
+    }
+
     function updateStatsWrappedEntry() {
         const yearEl = document.getElementById('stats-wrapped-year');
         if (yearEl) yearEl.innerText = wrappedYear();
@@ -3432,6 +3475,8 @@
             bestDay: null,
             cardioMinutes: 0,
             cardioSessions: 0,
+            weekdayCounts: [0, 0, 0, 0, 0, 0, 0],
+            logTimeCounts: [0, 0, 0, 0, 0],
             firstDate: rows.length ? rows[0].iso : null,
             lastDate: rows.length ? rows[rows.length - 1].iso : null
         };
@@ -3445,6 +3490,15 @@
             ['water', 'veggies', 'fruits', 'snacks'].forEach(k => { stats.habitTotals[k] += (r.habits[k] || 0); });
             const mk = r.iso.slice(0, 7);
             monthCounts[mk] = (monthCounts[mk] || 0) + 1;
+            if (r.exercises.length > 0) {
+                const dow = (new Date(r.iso + 'T12:00:00').getDay() + 6) % 7;
+                stats.weekdayCounts[dow]++;
+                if (r.ts) {
+                    const hr = new Date(r.ts).getHours();
+                    const bucket = hr >= 5 && hr < 11 ? 0 : hr < 14 ? 1 : hr < 18 ? 2 : hr < 23 ? 3 : 4;
+                    stats.logTimeCounts[bucket]++;
+                }
+            }
             if (!stats.bestDay || r.exercises.length > stats.bestDay.count) {
                 stats.bestDay = { iso: r.iso, count: r.exercises.length };
             }
@@ -4254,6 +4308,17 @@
                 + row('flame', 'Biggest streak', escapeHtml(f.biggestStreak.name) + ' (' + f.biggestStreak.value + ' days)')
                 + row('target', 'Most varied', escapeHtml(f.mostVaried.name) + ' (' + f.mostVaried.value + ' movements)')
                 + row('dumbbell', 'Total Family', f.totalExercises + ' exercises, ' + f.activeDays + ' active days')));
+        }
+        if (u.weekdayCounts && u.activeDays >= 3) {
+            const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            const topDow = u.weekdayCounts.indexOf(Math.max.apply(null, u.weekdayCounts));
+            const timeNames = ['in the morning', 'around midday', 'in the afternoon', 'in the evening', 'late at night'];
+            const topBucket = u.logTimeCounts.indexOf(Math.max.apply(null, u.logTimeCounts));
+            const hasTime = u.logTimeCounts[topBucket] > 0;
+            slides.push(wSlide(slides.length, 'calgrid', 'calendar', 'Your rhythm',
+                wBigText(dayNames[topDow] + 's'),
+                'Your most popular workout day, with ' + u.weekdayCounts[topDow] + ' sessions.'
+                + (hasTime ? ' And you usually log ' + timeNames[topBucket] + '.' : '')));
         }
         /* V4.5: cardio comparison slide, only when cardio was logged. */
         if (u.cardioMinutes > 0) {
