@@ -559,6 +559,24 @@
         .w-cover-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; width: 100%; box-sizing: border-box; }
         .w-cover-open .w-cover-name { font-size: 14px; font-weight: 800; text-align: left; flex: 1; }
         .w-cover-change { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; }
+        .w-carousel { width: calc(100% + 40px); margin: 18px -20px 4px; overflow: hidden; transform: rotate(-2deg); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); }
+        .w-car-row { display: flex; gap: 10px; width: max-content; margin-bottom: 10px; animation: wDrift 55s linear infinite; }
+        .w-car-row.rev { animation: wDriftRev 70s linear infinite; }
+        .w-car-row img { height: 104px; width: auto; border-radius: 12px; display: block; box-shadow: 0 8px 22px rgba(0,0,0,0.35); }
+        @keyframes wDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @keyframes wDriftRev { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+        @media (prefers-reduced-motion: reduce) { .w-car-row { animation: none; } }
+        .w-pick-btn { margin-top: 14px; background: #FFD60A; color: #1C1C1E; border: none; padding: 15px 26px; border-radius: 999px; font-size: 16px; font-weight: 900; cursor: pointer; font-family: inherit; box-shadow: 0 10px 26px rgba(0,0,0,0.35); animation: wPulse 1.8s ease-in-out infinite; }
+        @keyframes wPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+        @media (prefers-reduced-motion: reduce) { .w-pick-btn { animation: none; } }
+        .w-picked-row { display: none; align-items: center; gap: 12px; margin-top: 14px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 10px 14px 10px 10px; max-width: 340px; width: 100%; }
+        .w-picked-row.show { display: flex; }
+        .w-picked-row img { width: 64px; height: 40px; object-fit: contain; background: rgba(0,0,0,0.3); border-radius: 8px; display: block; }
+        .w-picked-row .w-cover-name { font-size: 14px; font-weight: 800; text-align: left; flex: 1; color: white; }
+        .w-picked-change { background: none; border: none; color: white; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; cursor: pointer; font-family: inherit; }
+        #w-share-btn[disabled] { opacity: 0.4; pointer-events: none; }
+        .w-share-hint { margin-top: 10px; font-size: 13px; font-weight: 700; opacity: 0.85; }
+
         .w-cover-overlay { position: absolute; inset: 0; z-index: 60; background: linear-gradient(165deg, #14101d, #2a2140); color: white; display: none; flex-direction: column; }
         .w-cover-overlay.open { display: flex; }
         .w-cover-head { display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top)) 18px 12px; }
@@ -3910,8 +3928,7 @@
         slides.push(wSlide(slides.length, 'shapes', 'gift', 'That is your Wrapped',
             wBigText('Share it with the family'),
             'Send your Wrapped to the family group chat.',
-            coverCatalogueHtml()
-            + '<button class="w-btn" style="margin-top:16px;" onclick="shareWrapped()">' + icon('share', 19) + ' Share my Wrapped</button>'));
+            finalCoverHtml()));
         return slides;
     }
 
@@ -4178,11 +4195,13 @@
         { id: 'plate', label: 'Physical culture plate', thumb: 'https://i.pinimg.com/236x/94/0e/3a/940e3a7b29041733df6bf033cb122df6.jpg' },
         { id: 'messi', label: 'Young Messi', thumb: 'https://i.pinimg.com/236x/43/79/f7/4379f7e0ddf1a7b8f2eb7d9e43b9df42.jpg' },
         { id: 'hilltown', label: 'Hill town soccer', thumb: 'https://i.pinimg.com/236x/70/7e/50/707e50fe48f3051189f6dcd3b3045147.jpg' },
-        { id: 'maradona', label: 'Young Maradona', thumb: 'https://i.pinimg.com/236x/17/40/03/1740039ba3a6b233c53533037e0b3fbd.jpg' }
+        { id: 'maradona', label: 'Summer nights', thumb: 'https://i.pinimg.com/236x/17/40/03/1740039ba3a6b233c53533037e0b3fbd.jpg' }
     ];
     const WRAPPED_COVER_REC = { Mami: 'mamimoody', Papi: 'arnold', Ceci: 'squatbook', Caro: 'caroduo' };
     let wrappedCoverPic = 'plate';
     let wrappedCoverUser = null;
+    let wrappedCoverPicked = false;
+    let wrappedPickUser = null;
     function wrappedSlug(name) {
         return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
     }
@@ -4233,11 +4252,39 @@
     }
     function selectWrappedCover(pic) {
         wrappedCoverPic = pic;
-        const img = document.getElementById('w-cover-preview');
+        wrappedCoverPicked = true;
+        wrappedPickUser = currentUser;
+        const row = document.getElementById('w-picked-row');
+        if (row) row.classList.add('show');
+        const img = document.getElementById('w-picked-thumb');
         if (img) img.src = wrappedPicThumb(pic);
-        const el = document.getElementById('w-cover-name');
+        const el = document.getElementById('w-picked-name');
         if (el) el.textContent = wrappedPicLabel(pic);
+        const pickBtn = document.getElementById('w-pick-btn');
+        if (pickBtn) pickBtn.style.display = 'none';
+        const shareBtn = document.getElementById('w-share-btn');
+        if (shareBtn) shareBtn.removeAttribute('disabled');
+        const hint = document.getElementById('w-share-hint');
+        if (hint) hint.style.display = 'none';
         closeCoverCatalogue();
+    }
+    function finalCoverHtml() {
+        if (wrappedPickUser !== currentUser) {
+            wrappedPickUser = currentUser;
+            wrappedCoverUser = currentUser;
+            wrappedCoverPicked = false;
+            wrappedCoverPic = recommendedCoverFor(currentUser);
+        }
+        const row1 = WRAPPED_COVER_PICS.slice(0, 10);
+        const row2 = WRAPPED_COVER_PICS.slice(10);
+        const imgs = list => list.map(p => '<img src="' + p.thumb + '" alt="" loading="lazy">').join('');
+        const carousel = '<div class="w-carousel"><div class="w-car-row">' + imgs(row1) + imgs(row1) + '</div><div class="w-car-row rev">' + imgs(row2) + imgs(row2) + '</div></div>';
+        const picked = wrappedCoverPicked;
+        return carousel
+            + '<button type="button" class="w-pick-btn" id="w-pick-btn" onclick="openCoverCatalogue(event)"' + (picked ? ' style="display:none;"' : '') + '>Pick your cover</button>'
+            + '<div class="w-picked-row' + (picked ? ' show' : '') + '" id="w-picked-row"><img id="w-picked-thumb" src="' + wrappedPicThumb(wrappedCoverPic) + '" alt=""><span class="w-cover-name" id="w-picked-name">' + wrappedPicLabel(wrappedCoverPic) + '</span><button type="button" class="w-picked-change" onclick="openCoverCatalogue(event)">Change</button></div>'
+            + '<button class="w-btn" id="w-share-btn" style="margin-top:16px;" onclick="shareWrapped()"' + (picked ? '' : ' disabled') + '>' + icon('share', 19) + ' Share my Wrapped</button>'
+            + (picked ? '' : '<div class="w-share-hint" id="w-share-hint">Pick a cover to unlock sharing</div>');
     }
     function wrappedCoverImageUrl(name, pic) {
         return wrappedPicThumb(pic).replace('/236x/', '/564x/');
