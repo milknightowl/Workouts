@@ -3910,9 +3910,8 @@
         slides.push(wSlide(slides.length, 'shapes', 'gift', 'That is your Wrapped',
             wBigText('Share it with the family'),
             'Send your Wrapped to the family group chat.',
-            '<button class="w-btn" onclick="shareWrapped()">' + icon('share', 19) + ' Share my Wrapped</button>'
-            + coverCatalogueHtml()
-            + '<button class="w-btn ghost" onclick="downloadWrappedCover()">Save cover image</button>'));
+            coverCatalogueHtml()
+            + '<button class="w-btn" style="margin-top:16px;" onclick="shareWrapped()">' + icon('share', 19) + ' Share my Wrapped</button>'));
         return slides;
     }
 
