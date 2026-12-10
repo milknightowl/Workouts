@@ -282,6 +282,13 @@
 
         .exercise-card { background: white; border-radius: 18px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); animation: slideIn 0.3s ease-out; position: relative; }
         .exercise-img { width: 100%; height: 200px; object-fit: contain; background-color: white; padding: 10px; border-bottom: 1px solid #F2F2F7; }
+        #cards-container .exercise-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 10px; }
+        #cards-container .exercise-img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; padding: 0; border-bottom: none; flex: none; }
+        #cards-container .exercise-details { flex: 1; min-width: 0; }
+        .pe-habit-row { display: flex; align-items: center; gap: 10px; background: white; padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; }
+        .pe-habit-label { font-size: 13px; font-weight: 800; width: 62px; flex: none; }
+        .pe-habit-count { font-size: 12px; font-weight: 700; color: #8E8E93; width: 34px; flex: none; text-align: right; }
+        .pe-circle-row { display: flex; gap: 6px; flex-wrap: wrap; }
         .exercise-details { padding: 18px; }
         .exercise-name { font-size: 18px; font-weight: 800; margin-bottom: 6px; color: #1C1C1E; }
         .exercise-instruction { background-color: #F0F8FF; color: var(--ios-blue); padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; display: inline-block; }
@@ -1285,11 +1292,13 @@
             <div id="pe-date-label" style="font-size:14px; font-weight:700; color:var(--ios-blue); margin-bottom:6px;"></div>
             <div style="font-size:13px; color:#8E8E93; font-weight:600; margin-bottom:14px;">Fix this day here. Changes save to this day only. Past days can only be edited within the last 10 days.</div>
             <div class="history-title">Exercises</div>
-            <div id="pe-list" style="overflow-y:auto; flex:1;"></div>
-            <div class="score-row" style="margin-top:6px;"><span class="score-label">Habits</span><span class="score-val" id="pe-habits">-</span></div>
-            <div class="filter-section-title">Add an exercise</div>
-            <select id="pe-add-select" class="pe-select"></select>
-            <button class="btn-sync" style="margin-top:0;" onclick="addPastEditExercise()">Add selected</button>
+            <div id="pe-list" style="overflow-y:auto; max-height:20vh; min-height:44px;"></div>
+            <div class="history-title" style="margin-top:10px;">Habits</div>
+            <div id="pe-habits-edit"></div>
+            <div class="filter-section-title">Add exercises</div>
+            <input class="custom-exercise-input" id="pe-search" type="text" placeholder="Search exercises..." oninput="refreshPastEditPicker()" style="margin-bottom:8px;">
+            <div id="pe-batch-list" style="overflow-y:auto; flex:1; min-height:110px;"></div>
+            <button class="btn-sync" id="pe-add-btn" style="margin-top:8px;" onclick="addPastEditExercise()">Add Selected</button>
             <div class="custom-exercise-row">
                 <input class="custom-exercise-input" id="pe-custom-input" type="text" placeholder="Or type a custom exercise..." maxlength="60" onkeydown="if(event.key==='Enter')addPastEditCustom()">
                 <button class="custom-add-btn" onclick="addPastEditCustom()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2303,6 +2312,8 @@
     function updateConfirmLabel() {
         const b = document.getElementById('btn-confirm-add-label');
         if (b) b.innerText = selectedBatch.size > 0 ? 'Add ' + selectedBatch.size : 'Add Selected';
+        const pe = document.getElementById('pe-add-btn');
+        if (pe) pe.innerText = selectedBatch.size > 0 ? 'Add ' + selectedBatch.size + ' to this day' : 'Add Selected';
     }
     function toggleBatchItem(name) {
         if (selectedBatch.has(name)) selectedBatch.delete(name);
@@ -2498,6 +2509,7 @@
                 container.appendChild(card);
             });
         }
+        if (typeof flipMeasureSoon === 'function') flipMeasureSoon();
     }
 
     function removeStagingItem(idx) {
@@ -2587,7 +2599,16 @@
             habits: habitsData,
             timestamp: new Date().toISOString()
         };
+        if (Array.isArray(cloudActiveDates)) {
+            const has = dayHasLog();
+            const idx = cloudActiveDates.indexOf(viewingDateStr);
+            if (has && idx < 0) { cloudActiveDates.push(viewingDateStr); cloudActiveDates.sort(); }
+            if (!has && idx >= 0) cloudActiveDates.splice(idx, 1);
+        }
         renderCalendar(d);
+        renderDayView();
+        renderYearGrid();
+        renderChallengeCard();
         updateStatsView();
     }
 
@@ -2956,10 +2977,14 @@
         if (!canEditPastDay()) { alert('Past days can only be edited within the last 10 days. Older days are view only.'); return; }
         pastEditSnapshot = JSON.parse(JSON.stringify({ log: dailyLog || [], habits: habitsData }));
         isEditingPast = true;
-        const sel = document.getElementById('pe-add-select');
-        sel.innerHTML = '<option value="">Pick an exercise...</option>' + exerciseDB.map(e => '<option value="' + escapeHtml(e.name) + '">' + escapeHtml(e.name) + '</option>').join('');
+        selectedBatch.clear();
+        const searchInp = document.getElementById('pe-search');
+        if (searchInp) searchInp.value = '';
         document.getElementById('pe-date-label').innerText = new Date(viewingDateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
         renderPastEditList();
+        renderPastEditHabits();
+        refreshPastEditPicker();
+        updateConfirmLabel();
         document.getElementById('modal-past-edit').style.display = 'flex';
     }
     function renderPastEditList() {
@@ -2973,8 +2998,76 @@
                 return '<div class="pe-row"><span>' + escapeHtml(item.name) + escapeHtml(meta) + '</span><button class="btn-undo" onclick="removePastEditItem(' + idx + ')">' + icon('x', 14) + '</button></div>';
             }).join('');
         }
-        const h = habitsData;
-        document.getElementById('pe-habits').innerText = 'W ' + h.water.current + '/' + h.water.goal + ' \u00B7 V ' + h.veggies.current + '/' + h.veggies.goal + ' \u00B7 F ' + h.fruits.current + '/' + h.fruits.goal + ' \u00B7 S ' + h.snacks.current + '/' + h.snacks.goal;
+    }
+    function renderPastEditHabits() {
+        const wrap = document.getElementById('pe-habits-edit');
+        if (!wrap) return;
+        const colors = { water: '#5AC8FA', veggies: '#34C759', fruits: '#FF3B30', snacks: '#AF52DE' };
+        const labels = { water: 'Water', veggies: 'Veggies', fruits: 'Fruits', snacks: 'Snacks' };
+        wrap.innerHTML = '';
+        ['water', 'veggies', 'fruits', 'snacks'].forEach(h => {
+            const goal = habitsData[h].goal;
+            const row = document.createElement('div');
+            row.className = 'pe-habit-row';
+            const label = document.createElement('span');
+            label.className = 'pe-habit-label';
+            label.innerText = labels[h];
+            row.appendChild(label);
+            const circles = document.createElement('div');
+            circles.className = 'pe-circle-row';
+            for (let i = 0; i < goal; i++) {
+                const c = document.createElement('div');
+                c.className = 'habit-circle' + (i < habitsData[h].current ? ' active' : '');
+                if (i < habitsData[h].current) c.style.background = colors[h];
+                c.onclick = () => {
+                    const cVal = habitsData[h].current;
+                    habitsData[h].current = (cVal === i + 1 && i === 0) ? 0 : i + 1;
+                    renderPastEditHabits();
+                    renderDayView();
+                    updateScorecardStatus();
+                };
+                circles.appendChild(c);
+            }
+            row.appendChild(circles);
+            const count = document.createElement('span');
+            count.className = 'pe-habit-count';
+            count.innerText = habitsData[h].current + '/' + goal;
+            row.appendChild(count);
+            wrap.appendChild(row);
+        });
+    }
+    function refreshPastEditPicker() {
+        const container = document.getElementById('pe-batch-list');
+        if (!container) return;
+        container.innerHTML = '';
+        const searchEl = document.getElementById('pe-search');
+        const searchVal = searchEl ? searchEl.value.toLowerCase().trim() : '';
+        const matchesSearch = ex => !searchVal || ex.name.toLowerCase().includes(searchVal);
+        let rendered = 0;
+        if (!searchVal) {
+            const favs = getFavoriteList()
+                .map(f => ({ fav: f, ex: exerciseDB.find(e => e.name === f.name) }))
+                .filter(x => x.ex);
+            if (favs.length > 0) {
+                const h = document.createElement('div');
+                h.className = 'picker-group-title';
+                h.innerHTML = icon('star', 13) + ' Your favorites';
+                container.appendChild(h);
+                favs.forEach(x => { container.appendChild(makeExerciseRow(x.ex, x.fav.count)); rendered++; });
+            }
+        }
+        PICKER_GROUPS.forEach(group => {
+            const list = exerciseDB.filter(ex => ex.type === group.type && matchesSearch(ex));
+            if (list.length === 0) return;
+            const h = document.createElement('div');
+            h.className = 'picker-group-title';
+            h.innerText = group.label;
+            container.appendChild(h);
+            list.forEach(ex => { container.appendChild(makeExerciseRow(ex, 0)); rendered++; });
+        });
+        if (rendered === 0) {
+            container.innerHTML = '<div style="padding:20px; text-align:center; color:#999;">No exercises found.</div>';
+        }
     }
     function removePastEditItem(idx) {
         dailyLog.splice(idx, 1);
@@ -2988,22 +3081,25 @@
         dailyLog = [];
         ['water', 'veggies', 'fruits', 'snacks'].forEach(k => { if (habitsData[k]) habitsData[k].current = 0; });
         renderPastEditList();
+        renderPastEditHabits();
         renderDayView();
     }
     function addPastEditExercise() {
-        const sel = document.getElementById('pe-add-select');
-        const name = sel.value;
-        if (!name) { sel.focus(); return; }
-        const found = exerciseDB.find(e => e.name === name) || { name: name, img: '', guide: 'Custom' };
-        const details = Object.assign({}, found);
-        if (details.type === 'cardio') {
-            const mins = prompt('How many minutes of ' + details.name + '? Leave blank to log without minutes.', '30');
-            const parsed = mins ? parseInt(mins, 10) : NaN;
-            if (!isNaN(parsed) && parsed > 0 && parsed <= 600) { details.minutes = parsed; details.kind = 'cardio'; }
-        }
-        dailyLog.push(details);
-        sel.value = '';
+        if (selectedBatch.size === 0) { alert('Pick at least one exercise first.'); return; }
+        selectedBatch.forEach(name => {
+            const found = exerciseDB.find(e => e.name === name) || { name: name, img: '', guide: 'Custom' };
+            const details = Object.assign({}, found);
+            if (details.type === 'cardio') {
+                const mins = prompt('How many minutes of ' + details.name + '? Leave blank to log without minutes.', '30');
+                const parsed = mins ? parseInt(mins, 10) : NaN;
+                if (!isNaN(parsed) && parsed > 0 && parsed <= 600) { details.minutes = parsed; details.kind = 'cardio'; }
+            }
+            dailyLog.push(details);
+        });
+        selectedBatch.clear();
         renderPastEditList();
+        refreshPastEditPicker();
+        updateConfirmLabel();
         renderDayView();
     }
     function addPastEditCustom() {
@@ -3022,7 +3118,10 @@
         isEditingPast = false;
         renderDayView();
         renderHistory();
+        renderLog();
+        initHabits();
         updateScorecardStatus();
+        updateUIForTimeTravel(new Date(viewingDateStr + 'T12:00:00'));
     }
     function closePastEditSheet(cancel) {
         if (cancel && pastEditSnapshot) {
