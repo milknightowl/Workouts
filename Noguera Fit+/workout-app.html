@@ -941,7 +941,7 @@
                     <div class="scorecard-date name-pill" id="score-card-date-badge">Select athlete</div>
                 </div>
                 
-                <div id="past-view-banner" class="past-banner label-with-icon"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Viewing Past Record</span></div>
+                <div id="past-view-banner" class="past-banner label-with-icon" style="display:none;"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Viewing Past Record</span></div>
 
                 <div class="score-row">
                     <span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h2.5M19 12h2.5"/><rect x="5" y="8" width="3" height="8" rx="1"/><rect x="16" y="8" width="3" height="8" rx="1"/><path d="M8 12h8"/></svg> Exercise</span>
@@ -968,7 +968,7 @@
                     <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7L12 3.5 16.5 7"/><path d="M5 11.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-7.5"/></svg> Share Scorecard
                 </button>
                 <div id="sync-status" class="sync-status"></div>
-                <button id="edit-past-btn" class="btn-edit-past" onclick="event.stopPropagation(); enablePastEdit()">
+                <button id="edit-past-btn" class="btn-edit-past" style="display:none;" onclick="event.stopPropagation(); enablePastEdit()">
                     <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.8 6.2l3 3"/></svg> Edit Past Record
                 </button>
                 <div id="edit-mode-actions" class="edit-mode-actions" style="display:none;">
@@ -1067,10 +1067,9 @@
                     <div class="scorecard-date name-pill" id="cal-day-badge">Select athlete</div>
                 </div>
                 <div id="cal-day-body">
-                    <div class="history-title">Exercises</div>
+                    <div class="history-title" id="cal-day-exercises-title">Exercises</div>
                     <div id="cal-day-exercises"></div>
-                    <div class="score-row" style="margin-top:14px;"><span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2"/><path d="M9.5 2.8h5M12 2.8v2.7"/></svg> Cardio minutes</span><span class="score-val" id="cal-day-cardio">0 min</span></div>
-                    <div class="score-row day-habits-row"><span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M12.5 21.5L13.3 17.2C11 18 8.5 17.5 7 16C5 16.5 3.5 15 3.8 13C2.5 11.5 2.8 9.5 4.2 8.3C4 6.5 5.5 5 7.5 5.2C8.5 3.8 11 3.5 12.5 4.8C14 3.5 16.5 4 17.5 5.5C19.5 5 21.5 6.8 21 9C22 10.5 21.5 12.5 20 13.2C20 15.5 18 17 16 16.5L16.2 21.5C15 22 13.7 22 12.5 21.5Z"/><path d="M7 9.6C7.2 7.8 9 6.8 10.4 7.6M12.2 11.2C12.4 8.8 14.6 7.4 16.8 8.2M9.2 13.4c1.4 1.4 3.8 1.4 5.2 0M17.6 11.2c0 1.7-1.3 2.9-2.8 2.7"/></svg> Habits</span><span class="day-habit-chips" id="cal-day-habits">-</span></div>
+                    <div id="cal-day-scores"></div>
                     <div id="cal-day-note" style="font-size:13px; color:#8E8E93; font-weight:600; margin-top:14px;"></div>
                     <button id="cal-edit-btn" class="btn-edit-past" style="display:none;" onclick="openPastEditSheet()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.8 6.2l3 3"/></svg> Edit this day</button>
                 </div>
@@ -1983,7 +1982,7 @@
         document.getElementById('edit-mode-actions').style.display = 'none';
         document.querySelector('.score-card-bg').classList.remove('edit-active');
         // Restore edit button and past banner
-        document.getElementById('edit-past-btn').style.display = 'block';
+        document.getElementById('edit-past-btn').style.display = 'none';
         document.getElementById('past-view-banner').innerHTML = icon('calendar', 15) + '<span>Viewing Record: ' + new Date(viewingDateStr + 'T12:00:00').toLocaleDateString() + '</span>';
         // Handle empty state
         if (dailyLog.length === 0) {
@@ -3087,9 +3086,11 @@
         const list = document.getElementById('cal-day-exercises');
         list.innerHTML = '';
         let cardio = 0;
-        if (!calLog || calLog.length === 0) {
-            list.innerHTML = '<div style="text-align:center; padding:24px; color:#aaa; font-weight:600;">' + icon('moon', 38) + '<br>Rest Day<br><span style="font-size:12px;">No workout recorded.</span></div>';
-        } else {
+        const habitsTotal = ['water', 'veggies', 'fruits', 'snacks'].reduce((sum, h) => sum + (calHabits[h] ? calHabits[h].current : 0), 0);
+        const isRestDay = (!calLog || calLog.length === 0) && habitsTotal === 0;
+        if (isRestDay) {
+            list.innerHTML = '<div style="text-align:center; padding:24px; color:#aaa; font-weight:600;">' + icon('moon', 38) + '<br>Rest Day<br><span style="font-size:12px;">Nothing logged this day.</span></div>';
+        } else if (calLog && calLog.length > 0) {
             calLog.forEach(item => {
                 if (item.minutes) cardio += item.minutes;
                 const row = document.createElement('div');
@@ -3101,10 +3102,19 @@
                 list.appendChild(row);
             });
         }
-        document.getElementById('cal-day-cardio').innerText = cardio + ' min';
-        document.getElementById('cal-day-habits').innerHTML =
-            [['Water', calHabits.water], ['Veggies', calHabits.veggies], ['Fruits', calHabits.fruits], ['Snacks', calHabits.snacks]]
-                .map(([label, h]) => '<span class="day-habit-chip">' + label + ' <b>' + h.current + '/' + h.goal + '</b></span>').join('');
+        document.getElementById('cal-day-exercises-title').style.display = (calLog && calLog.length > 0) ? 'block' : 'none';
+        const scores = document.getElementById('cal-day-scores');
+        if (isRestDay) {
+            scores.innerHTML = '';
+        } else {
+            const row = (label, val) => '<div class="score-row"><span class="score-label">' + label + '</span><span class="score-val">' + val + '</span></div>';
+            scores.innerHTML =
+                row('Exercise', (calLog ? calLog.length : 0) + ' Done' + (cardio > 0 ? ' \u00B7 ' + cardio + ' min cardio' : ''))
+                + row('Water', calHabits.water.current + ' / ' + calHabits.water.goal)
+                + row('Veggies', calHabits.veggies.current + ' / ' + calHabits.veggies.goal)
+                + row('Fruits', calHabits.fruits.current + ' / ' + calHabits.fruits.goal)
+                + row('Snacks', calHabits.snacks.current + ' / ' + calHabits.snacks.goal);
+        }
 
         const note = document.getElementById('cal-day-note');
         const editBtn = document.getElementById('cal-edit-btn');
