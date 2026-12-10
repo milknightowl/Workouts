@@ -456,37 +456,42 @@
         .an-legend-pct { margin-left: auto; font-weight: 800; }
         .an-chips { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 8px 0 2px; }
         .an-chip { background: white; border-radius: 14px; padding: 12px 16px; font-weight: 800; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; }
-        .mu-body { animation: muBob 9s ease-in-out infinite; transform-origin: 60px 110px; }
-        .mu-arm-l { transform-origin: 40px 52px; animation: muArmL 9s ease-in-out infinite; }
-        .mu-arm-r { transform-origin: 80px 52px; animation: muArmR 9s ease-in-out infinite; }
-        .mu-fore-l { transform-origin: 31px 79px; animation: muForeL 9s ease-in-out infinite; }
-        .mu-fore-r { transform-origin: 89px 79px; animation: muForeR 9s ease-in-out infinite; }
-        .mu-leg-l { transform-origin: 52px 108px; animation: muLegL 9s ease-in-out infinite; }
-        .mu-leg-r { transform-origin: 68px 108px; animation: muLegR 9s ease-in-out infinite; }
-        .mu-shin-l { transform-origin: 50px 141px; animation: muShinL 9s ease-in-out infinite; }
-        .mu-shin-r { transform-origin: 70px 141px; animation: muShinR 9s ease-in-out infinite; }
-        .mu-shadow { transform-origin: 60px 182px; animation: muShadow 9s ease-in-out infinite; }
-        @keyframes muBob { 0%, 20%, 100% { transform: translateY(0) rotate(0deg); } 8%, 15% { transform: translateY(-2px) rotate(-2deg); }
-            26%, 38%, 50%, 62%, 74% { transform: translateY(-3.5px) rotate(2.5deg); } 32%, 44%, 56%, 68%, 80% { transform: translateY(0.5px) rotate(2.5deg); }
-            88%, 94% { transform: translateY(-1.5px) rotate(0deg); } }
-        @keyframes muShadow { 0%, 20%, 100% { transform: scaleX(1); opacity: 1; } 26%, 38%, 50%, 62%, 74% { transform: scaleX(0.82); opacity: 0.75; } 32%, 44%, 56%, 68%, 80% { transform: scaleX(1.04); opacity: 1; } }
-        @keyframes muArmL { 0%, 100% { transform: rotate(0deg); } 8%, 16% { transform: rotate(152deg); } 22% { transform: rotate(0deg); }
-            26%, 50%, 74% { transform: rotate(38deg); } 38%, 62% { transform: rotate(-34deg); } 82% { transform: rotate(0deg); } 88%, 94% { transform: rotate(118deg); } }
-        @keyframes muArmR { 0%, 100% { transform: rotate(0deg); } 8%, 16% { transform: rotate(-152deg); } 22% { transform: rotate(0deg); }
-            26%, 50%, 74% { transform: rotate(-34deg); } 38%, 62% { transform: rotate(38deg); } 82% { transform: rotate(0deg); } 88%, 94% { transform: rotate(-118deg); } }
-        @keyframes muForeL { 0%, 20%, 100% { transform: rotate(0deg); } 8%, 16% { transform: rotate(14deg); }
-            26%, 50%, 74% { transform: rotate(-72deg); } 38%, 62% { transform: rotate(-48deg); } 82% { transform: rotate(0deg); } 88%, 94% { transform: rotate(-96deg); } }
-        @keyframes muForeR { 0%, 20%, 100% { transform: rotate(0deg); } 8%, 16% { transform: rotate(-14deg); }
-            26%, 50%, 74% { transform: rotate(48deg); } 38%, 62% { transform: rotate(72deg); } 82% { transform: rotate(0deg); } 88%, 94% { transform: rotate(96deg); } }
-        @keyframes muLegL { 0%, 20%, 82%, 100% { transform: rotate(0deg); }
-            26%, 50%, 74% { transform: rotate(34deg); } 32%, 56%, 80% { transform: rotate(6deg); } 38%, 62% { transform: rotate(-30deg); } 44%, 68% { transform: rotate(-8deg); } }
-        @keyframes muLegR { 0%, 20%, 82%, 100% { transform: rotate(0deg); }
-            26%, 50%, 74% { transform: rotate(-30deg); } 32%, 56%, 80% { transform: rotate(-8deg); } 38%, 62% { transform: rotate(34deg); } 44%, 68% { transform: rotate(6deg); } }
-        @keyframes muShinL { 0%, 20%, 82%, 100% { transform: rotate(0deg); }
-            26%, 50%, 74% { transform: rotate(-18deg); } 32%, 56%, 80% { transform: rotate(-64deg); } 38%, 62% { transform: rotate(-10deg); } 44%, 68% { transform: rotate(-38deg); } }
-        @keyframes muShinR { 0%, 20%, 82%, 100% { transform: rotate(0deg); }
-            26%, 50%, 74% { transform: rotate(-10deg); } 32%, 56%, 80% { transform: rotate(-38deg); } 38%, 62% { transform: rotate(-18deg); } 44%, 68% { transform: rotate(-64deg); } }
-        @media (prefers-reduced-motion: reduce) { .mu-body, .mu-arm-l, .mu-arm-r, .mu-fore-l, .mu-fore-r, .mu-leg-l, .mu-leg-r, .mu-shin-l, .mu-shin-r, .mu-shadow { animation: none; } }
+        .mu-body { animation: muBob 12s ease-in-out infinite; transform-origin: 60px 110px; }
+        .mu-arm-l { transform-origin: 40px 52px; animation: muArmL 12s ease-in-out infinite; }
+        .mu-arm-r { transform-origin: 80px 52px; animation: muArmR 12s ease-in-out infinite; }
+        .mu-fore-l { transform-origin: 31px 79px; animation: muForeL 12s ease-in-out infinite; }
+        .mu-fore-r { transform-origin: 89px 79px; animation: muForeR 12s ease-in-out infinite; }
+        .mu-leg-l { transform-origin: 52px 108px; animation: muLegL 12s ease-in-out infinite; }
+        .mu-leg-r { transform-origin: 68px 108px; animation: muLegR 12s ease-in-out infinite; }
+        .mu-shin-l { transform-origin: 50px 141px; animation: muShinL 12s ease-in-out infinite; }
+        .mu-shin-r { transform-origin: 70px 141px; animation: muShinR 12s ease-in-out infinite; }
+        .mu-shadow { transform-origin: 60px 182px; animation: muShadow 12s ease-in-out infinite; }
+        .mu-block { animation: muBlock 12s ease-in-out infinite; }
+        @keyframes muBob { 0%, 100% { transform: translateY(0) rotate(0deg); } 5%, 11% { transform: translateY(-2px) rotate(-2deg); }
+            15% { transform: rotate(0deg); } 20%, 31% { transform: translateY(1px) rotate(7deg); } 36% { transform: rotate(0deg); }
+            41%, 50%, 59%, 68%, 77% { transform: translateY(-3.5px) rotate(2.5deg); } 45.5%, 54.5%, 63.5%, 72.5%, 81% { transform: translateY(0.5px) rotate(2.5deg); }
+            89%, 95% { transform: translateY(-1.5px) rotate(0deg); } }
+        @keyframes muShadow { 0%, 36%, 86%, 100% { transform: scaleX(1); opacity: 1; } 41%, 50%, 59%, 68%, 77% { transform: scaleX(0.82); opacity: 0.75; } 45.5%, 54.5%, 63.5%, 72.5%, 81% { transform: scaleX(1.04); opacity: 1; } }
+        @keyframes muBlock { 0%, 14%, 37%, 100% { opacity: 0.35; } 20%, 31% { opacity: 1; } }
+        @keyframes muArmL { 0%, 100% { transform: rotate(0deg); } 5%, 11% { transform: rotate(152deg); } 15% { transform: rotate(0deg); }
+            20%, 31% { transform: rotate(-24deg); } 36% { transform: rotate(0deg); }
+            41%, 59%, 77% { transform: rotate(38deg); } 50%, 68% { transform: rotate(-34deg); } 84% { transform: rotate(0deg); } 89%, 95% { transform: rotate(118deg); } }
+        @keyframes muArmR { 0%, 100% { transform: rotate(0deg); } 5%, 11% { transform: rotate(-152deg); } 15% { transform: rotate(0deg); }
+            20%, 31% { transform: rotate(-64deg); } 36% { transform: rotate(0deg); }
+            41%, 59%, 77% { transform: rotate(-34deg); } 50%, 68% { transform: rotate(38deg); } 84% { transform: rotate(0deg); } 89%, 95% { transform: rotate(-118deg); } }
+        @keyframes muForeL { 0%, 15%, 36%, 84%, 100% { transform: rotate(0deg); } 5%, 11% { transform: rotate(14deg); } 20%, 31% { transform: rotate(-18deg); }
+            41%, 59%, 77% { transform: rotate(-72deg); } 50%, 68% { transform: rotate(-48deg); } 89%, 95% { transform: rotate(-96deg); } }
+        @keyframes muForeR { 0%, 15%, 36%, 84%, 100% { transform: rotate(0deg); } 5%, 11% { transform: rotate(-14deg); } 20%, 31% { transform: rotate(10deg); }
+            41%, 59%, 77% { transform: rotate(48deg); } 50%, 68% { transform: rotate(72deg); } 89%, 95% { transform: rotate(96deg); } }
+        @keyframes muLegL { 0%, 36%, 84%, 100% { transform: rotate(0deg); }
+            41%, 59%, 77% { transform: rotate(34deg); } 45.5%, 63.5%, 81% { transform: rotate(6deg); } 50%, 68% { transform: rotate(-30deg); } 54.5%, 72.5% { transform: rotate(-8deg); } }
+        @keyframes muLegR { 0%, 15%, 36%, 84%, 100% { transform: rotate(0deg); } 20%, 31% { transform: rotate(-54deg); }
+            41%, 59%, 77% { transform: rotate(-30deg); } 45.5%, 63.5%, 81% { transform: rotate(-8deg); } 50%, 68% { transform: rotate(34deg); } 54.5%, 72.5% { transform: rotate(6deg); } }
+        @keyframes muShinL { 0%, 36%, 84%, 100% { transform: rotate(0deg); }
+            41%, 59%, 77% { transform: rotate(-18deg); } 45.5%, 63.5%, 81% { transform: rotate(-64deg); } 50%, 68% { transform: rotate(-10deg); } 54.5%, 72.5% { transform: rotate(-38deg); } }
+        @keyframes muShinR { 0%, 36%, 84%, 100% { transform: rotate(0deg); } 20%, 31% { transform: rotate(4deg); }
+            41%, 59%, 77% { transform: rotate(-10deg); } 45.5%, 63.5%, 81% { transform: rotate(-38deg); } 50%, 68% { transform: rotate(-18deg); } 54.5%, 72.5% { transform: rotate(-64deg); } }
+        @media (prefers-reduced-motion: reduce) { .mu-body, .mu-arm-l, .mu-arm-r, .mu-fore-l, .mu-fore-r, .mu-leg-l, .mu-leg-r, .mu-shin-l, .mu-shin-r, .mu-shadow, .mu-block { animation: none; } }
         .hf-wrap { flex: none; width: 76px; } .an-chips .an-chip { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
         .hf-arm-l { transform-origin: 10px 50px; animation: hfSlapL 1.6s ease-in-out infinite; }
         .hf-arm-r { transform-origin: 66px 50px; animation: hfSlapR 1.6s ease-in-out infinite; }
@@ -3771,6 +3776,7 @@
         const col = g => heatColor(shares[g], maxShare);
         const svg = '<svg viewBox="0 0 120 192" style="height:' + (height || 185) + 'px; width:auto; display:block;" role="img" aria-label="Muscle balance heat map">'
             + '<ellipse class="mu-shadow" cx="60" cy="182" rx="46" ry="7" fill="' + col('studio') + '"/>'
+            + '<g class="mu-block"><rect x="94" y="130" width="20" height="20" rx="5" fill="#FF9500"/><rect x="94" y="152" width="20" height="20" rx="5" fill="#34C759" opacity="0.55"/></g>'
             + '<g class="mu-body">'
             + '<g class="mu-leg-l"><path d="M52 108 L50 141" stroke="' + col('lower') + '" stroke-width="15" stroke-linecap="round"/>'
             + '<g class="mu-shin-l"><path d="M50 141 L48 170" stroke="' + col('lower') + '" stroke-width="12.5" stroke-linecap="round"/><ellipse cx="45" cy="174" rx="10" ry="5.5" fill="#48484A"/></g></g>'
