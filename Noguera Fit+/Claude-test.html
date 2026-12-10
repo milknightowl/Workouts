@@ -533,6 +533,17 @@
         .hist-check { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(52,199,89,0.15); color: var(--ios-green); margin-right: 8px; vertical-align: middle; }
         .onboarding-logo .ic, .splash-avatar .ic { color: white; }
         .wrapped-banner-title .ic { vertical-align: -0.22em; margin-right: 7px; }
+        .wrapped-banner.christmas { background: #FFF8F4; color: #B91C1C; box-shadow: 0 8px 25px rgba(185,28,28,0.16); border: 1px solid #F5D5CE; }
+        .wrapped-banner.christmas::before { content: ''; position: absolute; top: 0; bottom: 0; left: 34px; width: 26px; background: linear-gradient(90deg, #DC2626, #EF4444 45%, #DC2626); opacity: 0.92; }
+        .wrapped-banner.christmas::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: linear-gradient(180deg, #DC2626, #EF4444); opacity: 0.92; }
+        .wrapped-banner.christmas .wrapped-banner-text, .wrapped-banner.christmas .wrapped-banner-actions { position: relative; z-index: 1; margin-left: 58px; }
+        .wrapped-banner.christmas .wrapped-banner-sub { color: #7F1D1D; opacity: 0.85; }
+        .wrapped-banner.christmas .wrapped-banner-btn { background: #DC2626; color: white; }
+        .wrapped-banner.christmas .wrapped-share-btn { background: rgba(220,38,38,0.12); color: #B91C1C; }
+        .wrapped-countdown { display: flex; gap: 8px; margin-top: 12px; }
+        .wrapped-countdown .cd-cell { background: white; border: 1px solid #F5D5CE; border-radius: 12px; min-width: 58px; padding: 7px 6px 5px; text-align: center; }
+        .wrapped-countdown .cd-num { font-size: 21px; font-weight: 800; color: #B91C1C; line-height: 1.05; font-variant-numeric: tabular-nums; }
+        .wrapped-countdown .cd-label { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #DC2626; opacity: 0.75; }
         .wrapped-share-btn { background: rgba(255,255,255,0.22); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 
         /* --- V4: WRAPPED FULL-SCREEN STORY PLAYER --- */
@@ -925,6 +936,7 @@
                         <div class="wrapped-banner-title" id="wrapped-banner-title"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="10" width="16.4" height="10" rx="1"/><path d="M12 10v10M3.8 14.8h16.4"/><circle cx="8.6" cy="6.4" r="2.4"/><circle cx="15.4" cy="6.4" r="2.4"/><path d="M10.4 7.8L12 10l1.6-2.2"/></svg> Your NogueraFit <span id="wrapped-year-num">2026</span> Wrapped is ready</div>
                         <div class="wrapped-banner-sub" id="wrapped-banner-sub">Your year in workouts, habits and streaks.</div>
                     </div>
+                    <div class="wrapped-countdown" id="wrapped-countdown" style="display:none;"></div>
                     <div class="wrapped-banner-actions">
                     <button class="wrapped-banner-btn" id="wrapped-banner-btn" onclick="openWrapped()">See your Wrapped</button>
                     <button class="wrapped-share-btn" onclick="shareWrappedFromBanner()" aria-label="Share your Wrapped"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7L12 3.5 16.5 7"/><path d="M5 11.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-7.5"/></svg></button>
@@ -3983,20 +3995,40 @@
         if (location.pathname.indexOf('Claude-test') >= 0) return true;
         return new Date() >= WRAPPED_RELEASE;
     }
+    let wrappedCountdownTimer = null;
     function updateWrappedBanner() {
+        const banner = document.getElementById('wrapped-banner');
         const title = document.getElementById('wrapped-banner-title');
         const sub = document.getElementById('wrapped-banner-sub');
         const btn = document.getElementById('wrapped-banner-btn');
-        if (!title || !sub || !btn) return;
+        const cd = document.getElementById('wrapped-countdown');
+        if (!banner || !title || !sub || !btn || !cd) return;
         if (wrappedReleased()) {
+            banner.classList.remove('christmas');
+            cd.style.display = 'none';
+            clearInterval(wrappedCountdownTimer);
             title.innerHTML = icon('gift', 20) + ' Your NogueraFit ' + wrappedYear() + ' Wrapped is ready';
             sub.innerText = 'Your year in workouts, habits and streaks.';
             btn.innerText = 'See your Wrapped';
         } else {
-            const days = Math.ceil((WRAPPED_RELEASE - new Date().setHours(0, 0, 0, 0)) / 86400000);
-            title.innerHTML = icon('gift', 20) + ' Your NogueraFit ' + wrappedYear() + ' Wrapped drops Christmas Day';
-            sub.innerText = days + (days === 1 ? ' day' : ' days') + ' to go. Keep logging, it all counts.';
+            banner.classList.add('christmas');
+            title.innerHTML = icon('gift', 20) + ' NogueraFit Wrapped is coming Christmas Day';
+            sub.innerText = 'Get your last-minute workouts in. They all count.';
             btn.innerText = 'Opens Dec 25';
+            cd.style.display = 'flex';
+            const tick = () => {
+                let diff = Math.max(0, WRAPPED_RELEASE - new Date());
+                const days = Math.floor(diff / 86400000);
+                const hours = Math.floor(diff % 86400000 / 3600000);
+                const mins = Math.floor(diff % 3600000 / 60000);
+                const secs = Math.floor(diff % 60000 / 1000);
+                const cell = (n, label) => '<div class="cd-cell"><div class="cd-num">' + n + '</div><div class="cd-label">' + label + '</div></div>';
+                cd.innerHTML = cell(days, 'Days') + cell(hours, 'Hours') + cell(mins, 'Mins') + cell(secs, 'Secs');
+                if (diff <= 0) updateWrappedBanner();
+            };
+            tick();
+            clearInterval(wrappedCountdownTimer);
+            wrappedCountdownTimer = setInterval(tick, 1000);
         }
     }
     function setWrappedYearFromRows(rows) {
