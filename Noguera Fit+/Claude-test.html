@@ -3108,12 +3108,13 @@
             scores.innerHTML = '';
         } else {
             const row = (label, val) => '<div class="score-row"><span class="score-label">' + label + '</span><span class="score-val">' + val + '</span></div>';
+            const habitIcon = (paths, color) => '<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:' + color + ';">' + paths + '</svg>';
             scores.innerHTML =
                 row('Exercise', (calLog ? calLog.length : 0) + ' Done' + (cardio > 0 ? ' \u00B7 ' + cardio + ' min cardio' : ''))
-                + row('Water', calHabits.water.current + ' / ' + calHabits.water.goal)
-                + row('Veggies', calHabits.veggies.current + ' / ' + calHabits.veggies.goal)
-                + row('Fruits', calHabits.fruits.current + ' / ' + calHabits.fruits.goal)
-                + row('Snacks', calHabits.snacks.current + ' / ' + calHabits.snacks.goal);
+                + row(habitIcon('<path d="M12 21.5a6.8 6.8 0 0 0 6.8-6.8c0-2-1-3.8-2.9-5.4C14.3 7.9 12.9 5.9 12 3.5c-.9 2.4-2.3 4.4-3.9 5.8C6.2 10.9 5.2 12.7 5.2 14.7A6.8 6.8 0 0 0 12 21.5z"/><path d="M9 14.5a3.2 3.2 0 0 0 2.2 3.1"/>', '#5AC8FA'), calHabits.water.current + ' / ' + calHabits.water.goal)
+                + row(habitIcon('<path d="M11.5 20.5A7.5 7.5 0 0 1 10 6.2C14.5 4.8 16.8 4.4 20 2.5c.9 3.4.4 6.6-1.4 9.6-2.1 3.6-4.9 5.4-7.1 8.4z"/><path d="M3 21c.3-3.2 1.9-5.7 4.6-7.4C9.7 12.3 11.5 10.6 13 8.5"/>', '#34C759'), calHabits.veggies.current + ' / ' + calHabits.veggies.goal)
+                + row(habitIcon('<path d="M12 7.5c.6-2.3 2.3-3.7 4.7-3.9.1 2.5-1.4 4.2-3.9 4.7"/><path d="M12 8.4c-1.2-1.1-3-1.5-4.7-.9C4.4 8.4 3.4 12.3 4.9 16c1.1 2.9 2.9 4.9 4.7 4.4.9-.2 1.9-.2 2.8 0 1.8.5 3.6-1.5 4.7-4.4 1.5-3.7.5-7.6-2.4-8.5-1.7-.6-3.5-.2-4.7.9z"/>', '#FF3B30'), calHabits.fruits.current + ' / ' + calHabits.fruits.goal)
+                + row(habitIcon('<path d="M12.2 2.8c.2 1.1.8 2 1.7 2.6"/><path d="M5.6 10.4c.3-2.8 3-4.9 6.4-4.9s6.1 2.1 6.4 4.9c.1.7-.5 1.3-1.2 1.3H6.8c-.7 0-1.3-.6-1.2-1.3z"/><path d="M6.9 11.7c.4 4.2 2.3 7.2 5.1 9 2.8-1.8 4.7-4.8 5.1-9"/>', '#AF52DE'), calHabits.snacks.current + ' / ' + calHabits.snacks.goal);
         }
 
         const note = document.getElementById('cal-day-note');
