@@ -1229,7 +1229,7 @@
                     <div id="stats-weekday-chart"></div>
                 </div>
                 <div class="chart-section">
-                    <div class="chart-title">When you log</div>
+                    <div class="chart-title" id="stats-logtime-title">When you log</div>
                     <div id="stats-logtime-chart"></div>
                 </div>
 
@@ -2210,8 +2210,9 @@
             const h24 = Math.floor(avg / 60) % 24, mins = avg % 60;
             const ampm = h24 >= 12 ? 'PM' : 'AM';
             const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-            ltEl.innerHTML += '<div class="an-note" style="text-align:center;">You usually log around <b style="color:#1C1C1E;">'
-                + h12 + ':' + String(mins).padStart(2, '0') + ' ' + ampm + '</b> on average.</div>';
+            const ltTitle = document.getElementById('stats-logtime-title');
+            if (ltTitle) ltTitle.innerHTML = 'You usually log around <span style="color:#007AFF;">'
+                + h12 + ':' + String(mins).padStart(2, '0') + ' ' + ampm + '</span>';
         }
     }
 
