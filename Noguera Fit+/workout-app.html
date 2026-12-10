@@ -554,8 +554,9 @@
         body.wrapped-gate-active .top-nav, body.wrapped-gate-active .app-content, body.wrapped-gate-active #onboarding-screen, body.wrapped-gate-active #welcome-splash { visibility: hidden; }
         .w-style-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
         .w-style-btn { background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.45); padding: 10px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
-        .w-cover-open { display: flex; align-items: center; gap: 12px; margin-top: 12px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 10px 14px 10px 10px; cursor: pointer; color: white; font-family: inherit; max-width: 320px; width: 100%; }
-        .w-cover-open img { width: 84px; height: 44px; object-fit: cover; border-radius: 8px; display: block; }
+        .w-cover-open { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-top: 12px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); border-radius: 18px; padding: 0; overflow: hidden; cursor: pointer; color: white; font-family: inherit; width: 100%; max-width: 430px; }
+        .w-cover-open img { width: 100%; height: 42vh; object-fit: cover; display: block; }
+        .w-cover-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; width: 100%; box-sizing: border-box; }
         .w-cover-open .w-cover-name { font-size: 14px; font-weight: 800; text-align: left; flex: 1; }
         .w-cover-change { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; }
         .w-cover-overlay { position: absolute; inset: 0; z-index: 60; background: linear-gradient(165deg, #14101d, #2a2140); color: white; display: none; flex-direction: column; }
@@ -3935,6 +3936,7 @@
         segs.forEach((fill, i) => {
             if (i < wIndex) fill.style.width = '100%';
             else if (i > wIndex) fill.style.width = '0%';
+            else if (i === wSlides.length - 1) fill.style.width = '100%';
             else fill.style.width = (wReducedMotion() ? 100 : Math.min(100, (wElapsed / W_SLIDE_MS) * 100)) + '%';
         });
     }
@@ -3948,7 +3950,7 @@
         wUpdateProgress();
     }
     function wNext() {
-        if (wIndex >= wSlides.length - 1) { closeWrapped(); return; }
+        if (wIndex >= wSlides.length - 1) { return; }
         wShowSlide(wIndex + 1);
     }
     function wPrev() { wShowSlide(wIndex - 1); }
@@ -3959,9 +3961,12 @@
         const delta = ts - wLastTs;
         wLastTs = ts;
         if (!wHolding && !document.hidden && !wReducedMotion() && wSlides.length > 0) {
-            wElapsed += delta;
-            if (wElapsed >= W_SLIDE_MS) { wNext(); }
-            else wUpdateProgress();
+            if (wIndex >= wSlides.length - 1) { wUpdateProgress(); }
+            else {
+                wElapsed += delta;
+                if (wElapsed >= W_SLIDE_MS) { wNext(); }
+                else wUpdateProgress();
+            }
         }
         wRaf = requestAnimationFrame(wTick);
     }
@@ -4209,7 +4214,7 @@
             wrappedCoverPic = recommendedCoverFor(currentUser);
         }
         return '<div style="width:100%; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; opacity:0.85; margin-top:16px;">Your cover</div>'
-            + '<button type="button" class="w-cover-open" onclick="openCoverCatalogue(event)"><img id="w-cover-preview" src="' + wrappedPicThumb(wrappedCoverPic) + '" alt=""><span class="w-cover-name" id="w-cover-name">' + wrappedPicLabel(wrappedCoverPic) + '</span><span class="w-cover-change">Change</span></button>';
+            + '<button type="button" class="w-cover-open" onclick="openCoverCatalogue(event)"><img id="w-cover-preview" src="' + wrappedPicThumb(wrappedCoverPic) + '" alt=""><span class="w-cover-row"><span class="w-cover-name" id="w-cover-name">' + wrappedPicLabel(wrappedCoverPic) + '</span><span class="w-cover-change">Change</span></span></button>';
     }
     function openCoverCatalogue(e) {
         if (e) e.stopPropagation();
