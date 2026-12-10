@@ -444,7 +444,7 @@
         .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 90px; }
         .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
         .bar-fill { width: 100%; border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.6s cubic-bezier(0.34,1.3,0.64,1); }
-        .bar-label { font-size: 9px; font-weight: 700; color: #8E8E93; text-align: center; line-height: 1.2; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bar-label { font-size: 9px; font-weight: 700; color: #8E8E93; text-align: center; line-height: 1.2; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;  overflow-wrap: break-word; line-height: 1.15; }
         .bar-count { font-size: 11px; font-weight: 800; color: #1C1C1E; }
 
         /* --- EXERCISE MODAL UPGRADES --- */
@@ -540,8 +540,13 @@
         .wrapped-banner.christmas .wrapped-banner-sub { color: #7F1D1D; opacity: 0.85; }
         .wrapped-banner.christmas .wrapped-banner-btn { background: #DC2626; color: white; }
         .wrapped-banner.christmas .wrapped-share-btn { background: rgba(220,38,38,0.12); color: #B91C1C; }
-        .wrapped-countdown { display: flex; gap: 8px; margin-top: 12px; }
-        .wrapped-countdown .cd-cell { background: white; border: 1px solid #F5D5CE; border-radius: 12px; min-width: 58px; padding: 7px 6px 5px; text-align: center; }
+        .wrapped-countdown { display: flex; gap: 8px; margin-top: 12px; position: relative; z-index: 2; }
+        .wrapped-banner.christmas .wrapped-countdown { margin-left: 58px; }
+        .wrapped-bow { position: absolute; top: 1px; left: 47px; transform: translateX(-50%); z-index: 3; display: none; pointer-events: none; animation: bowSway 3.2s ease-in-out infinite; transform-origin: 50% 85%; }
+        .wrapped-banner.christmas .wrapped-bow { display: block; }
+        @keyframes bowSway { 0%, 100% { transform: translateX(-50%) rotate(-3.5deg) translateY(0); } 50% { transform: translateX(-50%) rotate(3.5deg) translateY(-2.5px); } }
+        @media (prefers-reduced-motion: reduce) { .wrapped-bow { animation: none; } }
+        .wrapped-countdown .cd-cell { background: white; border: 1px solid #F5D5CE; border-radius: 12px; min-width: 54px; padding: 7px 6px 5px; text-align: center; position: relative; z-index: 2; }
         .wrapped-countdown .cd-num { font-size: 21px; font-weight: 800; color: #B91C1C; line-height: 1.05; font-variant-numeric: tabular-nums; }
         .wrapped-countdown .cd-label { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #DC2626; opacity: 0.75; }
         .wrapped-share-btn { background: rgba(255,255,255,0.22); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
@@ -826,6 +831,8 @@
         .fav-tile .fav-name .fav-count { background: rgba(255,255,255,0.25); color: white; margin-left: 5px; padding: 1px 6px; font-size: 10px; }
         .fav-tile .select-check { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; background: rgba(255,255,255,0.9); }
         .fav-tile.selected { box-shadow: 0 0 0 2px var(--ios-blue); }
+        .lb-you { background: #E8F2FF !important; box-shadow: inset 0 0 0 1.5px var(--ios-blue); }
+        .lb-you-tag { font-size: 10px; font-weight: 800; color: white; background: var(--ios-blue); border-radius: 999px; padding: 2px 7px; vertical-align: 2px; }
 
         /* --- V4.1: IN-APP DATE PICKER SHEET --- */
         .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -932,6 +939,7 @@
             </div>
 
                 <div class="wrapped-banner" id="wrapped-banner">
+                    <div class="wrapped-bow" aria-hidden="true"><svg width="54" height="34" viewBox="0 0 54 34"><path d="M25 15 C14 3 3 4 4 13 C5 21 16 21 25 17 Z" fill="#DC2626"/><path d="M29 15 C40 3 51 4 50 13 C49 21 38 21 29 17 Z" fill="#DC2626"/><path d="M24 18 L17 31 L23 28 L26 32 L27 19 Z" fill="#B91C1C"/><path d="M30 18 L37 31 L31 28 L28 32 L27 19 Z" fill="#B91C1C"/><path d="M8 9 C13 7 19 10 24 14" stroke="#F5C542" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M46 9 C41 7 35 10 30 14" stroke="#F5C542" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="23.5" y="12" width="7" height="9" rx="2.5" fill="#EF4444"/><rect x="25.8" y="12" width="2.4" height="9" fill="#F5C542"/></svg></div>
                     <button class="wrapped-dismiss" onclick="dismissWrapped()" aria-label="Dismiss"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
                     <div class="wrapped-banner-text">
                         <div class="wrapped-banner-title" id="wrapped-banner-title"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="10" width="16.4" height="10" rx="1"/><path d="M12 10v10M3.8 14.8h16.4"/><circle cx="8.6" cy="6.4" r="2.4"/><circle cx="15.4" cy="6.4" r="2.4"/><path d="M10.4 7.8L12 10l1.6-2.2"/></svg> Your NogueraFit <span id="wrapped-year-num">2026</span> Wrapped is ready</div>
@@ -1103,11 +1111,11 @@
 <div class="page-card leaderboard-bg">
                 <div class="scorecard-header">
                     <div class="scorecard-title">Athlete Rankings</div>
-                    <div class="scorecard-date" onclick="fetchCloudHistory()" title="Refresh" style="cursor:pointer; background:#FFF8E1; color:#FF9500; display:inline-flex;"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.8"/><path d="M20.2 2.8v4.6h-4.6"/></svg></div>
+                    <button type="button" class="scorecard-date" onclick="fetchCloudHistory()" style="cursor:pointer; background:#FFF8E1; color:#FF9500; display:inline-flex; align-items:center; gap:5px; border:none; font-family:inherit; font-weight:800; padding:8px 12px;"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.8"/><path d="M20.2 2.8v4.6h-4.6"/></svg> Refresh</button>
                 </div>
                 <div class="lb-headers">
                     <span>Rank / Name</span>
-                    <span>Total Days Logged</span>
+                    <span>Days logged</span>
                 </div>
                 <div id="lb-container" class="lb-list lb-list-full">
                     <div class="lb-row">
@@ -2047,7 +2055,7 @@
             const dates = effectiveActiveDates();
             daysVal.innerText = dates.length;
             daysLabel.innerText = 'Active days (all time)';
-            setRing(daysRing, dates.length > 0 ? 1 : 0);
+            setRing(daysRing, dates.length / 365);
             let totalWorkouts = 0;
             Object.values(cloudHistoryCache || {}).forEach(day => { totalWorkouts += (day.log || []).length; });
             if (totalWorkouts === 0 && cloudRowsCache && currentUser) {
@@ -2057,7 +2065,7 @@
             }
             workoutsVal.innerText = totalWorkouts;
             workoutsLabel.innerText = 'Workouts logged';
-            setRing(workoutsRing, totalWorkouts > 0 ? 1 : 0);
+            setRing(workoutsRing, totalWorkouts / 100);
         } else {
             if (plainBox) plainBox.style.display = 'none';
             if (ringsBox) ringsBox.style.display = '';
@@ -2089,7 +2097,7 @@
             let html = '<div class="bar-chart">';
             sorted.forEach(([name, cnt], i) => {
                 const heightPct = Math.round((cnt / maxCount) * 80);
-                const shortName = name.length > 10 ? name.split(' ').map(w => w[0]).join('').substring(0,4) : name.split(' ')[0];
+                const shortName = name;
                 html += `<div class="bar-col">
                     <div class="bar-count">${cnt}</div>
                     <div class="bar-fill" style="height:${heightPct}px; background:${barColors[i]}; opacity:0.85;" title="${escapeHtml(name)}"></div>
@@ -2099,7 +2107,7 @@
             html += '</div>';
             listContainer.innerHTML = html;
         } else {
-            listContainer.innerHTML = `<div style="text-align:center; padding:20px; color:#8E8E93; font-size:14px;">No workouts logged yet</div>`;
+            listContainer.innerHTML = `<div style="text-align:center; padding:20px; color:#8E8E93; font-size:14px; font-weight:600;">No workouts logged yet.<br><button type="button" class="custom-cta" style="max-width:none; font-size:15px; margin-top:8px;" onclick="switchPage('today')">Log your first workout</button></div>`;
         }
     }
 
@@ -2115,7 +2123,7 @@
         if (yearEl) yearEl.innerText = wrappedYear();
         const viewed = !!(currentUser && hasViewedWrapped(currentUser));
         const btn = document.getElementById('stats-wrapped-btn');
-        if (btn) btn.innerText = viewed ? 'Watch again' : 'See your Wrapped';
+        if (btn) btn.innerText = !wrappedReleased() ? 'Opens Dec 25' : (viewed ? 'Watch again' : (currentUser === 'Matu' && !wrappedDateReached() ? 'Preview your Wrapped' : 'See your Wrapped'));
         const sub = document.getElementById('stats-wrapped-sub');
         if (sub) sub.innerText = viewed
             ? 'Your year in workouts, habits and streaks.'
@@ -2847,6 +2855,10 @@
     function renderLeaderboardCard() {
         const container = document.getElementById('lb-container');
         container.innerHTML = '';
+        if (!familyData || familyData.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:24px; color:#8E8E93; font-weight:600;">No rankings yet. Log a workout on the Today tab and the family board will fill in.</div>';
+            return;
+        }
         familyData.sort((a,b) => b.streak - a.streak);
 
         familyData.forEach((u, idx) => {
@@ -2861,13 +2873,14 @@
                 lastText = daysAgo === 0 ? "Last: Today" : `Last: ${daysAgo}d ago`;
             }
 
+            const isYou = currentUser && u.name === currentUser;
             const div = document.createElement('div');
-            div.className = 'lb-row';
+            div.className = 'lb-row' + (isYou ? ' lb-you' : '');
             div.innerHTML = `
                 <div style="display:flex; align-items:center;">
                     <div class="lb-rank ${rankClass}">${idx+1}</div>
                     <div class="lb-details">
-                        <div class="lb-name">${escapeHtml(u.name)}</div>
+                        <div class="lb-name">${escapeHtml(u.name)}${isYou ? ' <span class="lb-you-tag">You</span>' : ''}</div>
                         <div class="lb-sub">${lastText}</div>
                     </div>
                 </div>
@@ -2894,6 +2907,7 @@
 
     function selectUser(name) {
         currentUser = name;
+        updateWrappedBanner();
         setHeaderUser(name);
         setNamePill(name);
         renderChallengeCard();
@@ -3994,6 +4008,11 @@
     const WRAPPED_RELEASE = new Date(2026, 11, 25);
     function wrappedReleased() {
         if (location.pathname.indexOf('Claude-test') >= 0) return true;
+        if (currentUser === 'Matu') return true;
+        return new Date() >= WRAPPED_RELEASE;
+    }
+    function wrappedDateReached() {
+        if (location.pathname.indexOf('Claude-test') >= 0) return true;
         return new Date() >= WRAPPED_RELEASE;
     }
     let wrappedCountdownTimer = null;
@@ -4004,7 +4023,7 @@
         const btn = document.getElementById('wrapped-banner-btn');
         const cd = document.getElementById('wrapped-countdown');
         if (!banner || !title || !sub || !btn || !cd) return;
-        if (wrappedReleased()) {
+        if (wrappedDateReached()) {
             banner.classList.remove('christmas');
             cd.style.display = 'none';
             clearInterval(wrappedCountdownTimer);
@@ -4015,7 +4034,7 @@
             banner.classList.add('christmas');
             title.innerHTML = icon('gift', 20) + ' NogueraFit Wrapped is coming Christmas Day';
             sub.innerText = 'Get your last-minute workouts in. They all count.';
-            btn.innerText = 'Opens Dec 25';
+            btn.innerText = currentUser === 'Matu' ? 'Preview your Wrapped' : 'Opens Dec 25';
             cd.style.display = 'flex';
             const tick = () => {
                 let diff = Math.max(0, WRAPPED_RELEASE - new Date());
@@ -4354,11 +4373,8 @@
     }
     async function getWrappedRows(prefetched) {
         if (Array.isArray(prefetched)) { wrappedRowsCache = prefetched; wrappedRowsStale = false; return prefetched; }
-        if (!wrappedRowsStale && Array.isArray(wrappedRowsCache)) return wrappedRowsCache;
-        if (!Array.isArray(wrappedRowsCache) && Array.isArray(cloudRowsCache)) {
-            wrappedRowsCache = cloudRowsCache; wrappedRowsStale = false; return wrappedRowsCache;
-        }
-        const res = await fetch(API_URL + "?action=history");
+        // Always pull the newest history when Wrapped runs.
+        const res = await fetch(API_URL + "?action=history&t=" + Date.now());
         if (!res.ok) throw new Error('history HTTP ' + res.status);
         const rows = await res.json();
         if (!Array.isArray(rows)) throw new Error('history was not a list');
@@ -4374,7 +4390,7 @@
         wOpen = true;
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
-        if (!wrappedRowsReady(prefetchedRows)) wMessageSlide('gift', 'Loading your history...', false);
+        if (!Array.isArray(prefetchedRows)) wMessageSlide('gift', 'Loading your history...', false);
         wStartLoop();
         try {
             const rows = await getWrappedRows(prefetchedRows);
