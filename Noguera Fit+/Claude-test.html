@@ -4207,7 +4207,7 @@
     function wrappedCoverImageUrl(name, pic) {
         const base = window.location.href.split('?')[0].split('#')[0];
         const dir = base.substring(0, base.lastIndexOf('/') + 1);
-        return dir + 'images/wrapped/covers/' + wrappedSlug(name) + '-' + pic + '.jpg';
+        return dir + 'images/wrapped/covers/' + pic + '.jpg';
     }
     function wrappedShareText() {
         if (!wrappedCache || !wrappedCache.user || !currentUser) return '';
