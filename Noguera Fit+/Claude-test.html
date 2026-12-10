@@ -807,6 +807,13 @@
         .picker-group-title { font-size: 11px; font-weight: 800; color: #8E8E93; text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 2px 2px; display: flex; align-items: center; gap: 6px; }
         .picker-group-title:first-child { margin-top: 2px; }
         .fav-count { font-size: 11px; font-weight: 800; color: var(--ios-blue); background: rgba(0,122,255,0.10); padding: 3px 8px; border-radius: 9px; white-space: nowrap; margin-left: 8px; }
+        .fav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .fav-tile { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: white; cursor: pointer; padding: 0; min-height: 0; display: block; }
+        .fav-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .fav-tile .fav-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 8px 7px; font-size: 11px; font-weight: 800; color: white; background: linear-gradient(transparent, rgba(0,0,0,0.68)); line-height: 1.15; }
+        .fav-tile .fav-name .fav-count { background: rgba(255,255,255,0.25); color: white; margin-left: 5px; padding: 1px 6px; font-size: 10px; }
+        .fav-tile .select-check { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; background: rgba(255,255,255,0.9); }
+        .fav-tile.selected { box-shadow: 0 0 0 2px var(--ios-blue); }
 
         /* --- V4.1: IN-APP DATE PICKER SHEET --- */
         .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -2450,6 +2457,21 @@
         return div;
     }
 
+    function makeFavoriteTile(ex, favCount) {
+        const div = document.createElement('div');
+        div.className = 'select-item fav-tile';
+        div.dataset.exname = ex.name;
+        if (selectedBatch.has(ex.name)) div.classList.add('selected');
+        const imgSrc = ex.img ? ex.img : 'https://via.placeholder.com/80';
+        div.innerHTML = '<img src="' + imgSrc + '" alt="">'
+            + '<div class="select-check">' + icon('check', 13) + '</div>'
+            + '<div class="fav-name">' + escapeHtml(ex.name)
+            + (favCount ? '<span class="fav-count">x' + favCount + '</span>' : '')
+            + '</div>';
+        div.onclick = () => toggleBatchItem(ex.name);
+        return div;
+    }
+
     function refreshExerciseList() {
         const container = document.getElementById('batch-list');
         container.innerHTML = '';
@@ -2465,9 +2487,10 @@
             if (favs.length > 0) {
                 const h = document.createElement('div');
                 h.className = 'picker-group-title';
-                h.innerHTML = icon('star', 13) + ' Your favorites';
+                h.innerHTML = icon('star', 13) + ' Popular for you';
                 container.appendChild(h);
-                favs.forEach(x => { container.appendChild(makeExerciseRow(x.ex, x.fav.count)); rendered++; });
+                const grid = document.createElement('div'); grid.className = 'fav-grid'; container.appendChild(grid);
+                favs.forEach(x => { grid.appendChild(makeFavoriteTile(x.ex, x.fav.count)); rendered++; });
             }
         }
 
@@ -3190,9 +3213,10 @@
             if (favs.length > 0) {
                 const h = document.createElement('div');
                 h.className = 'picker-group-title';
-                h.innerHTML = icon('star', 13) + ' Your favorites';
+                h.innerHTML = icon('star', 13) + ' Popular for you';
                 container.appendChild(h);
-                favs.forEach(x => { container.appendChild(makeExerciseRow(x.ex, x.fav.count)); rendered++; });
+                const grid = document.createElement('div'); grid.className = 'fav-grid'; container.appendChild(grid);
+                favs.forEach(x => { grid.appendChild(makeFavoriteTile(x.ex, x.fav.count)); rendered++; });
             }
         }
         PICKER_GROUPS.forEach(group => {
