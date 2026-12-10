@@ -350,6 +350,8 @@
         #app-toast { position: fixed; left: 50%; transform: translateX(-50%) translateY(20px); bottom: calc(96px + env(safe-area-inset-bottom)); background: #1C1C1E; color: white; border-radius: 999px; padding: 12px 18px; font-size: 14px; font-weight: 700; display: none; align-items: center; gap: 14px; z-index: 30000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.2s, transform 0.2s; max-width: 92vw; }
         #app-toast.show { display: flex; opacity: 1; transform: translateX(-50%) translateY(0); }
         #app-toast button { background: none; border: none; color: #6CB8FF; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; padding: 2px; }
+        #floating-today-btn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 9000; display: none; align-items: center; gap: 8px; background: var(--ios-blue); color: white; border: none; border-radius: 999px; padding: 13px 22px; font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer; box-shadow: 0 10px 28px rgba(0,122,255,0.4); }
+        #floating-today-btn.show { display: flex; }
         .select-item { background: white; padding: 10px 20px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.1s; min-height: 80px; }
         .select-item.selected { background: #E3F2FD; border: 1px solid var(--ios-blue); }
         .select-left { display: flex; align-items: center; gap: 15px; flex: 1; }
@@ -1046,7 +1048,6 @@
             <div class="calendar-strip" id="calendar-strip"></div>
             <div class="cal-actions-row">
                 <button class="cal-action-btn" onclick="openDatePicker()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Pick a date</button>
-                <button class="cal-action-btn today-btn" id="back-to-today-btn" style="display:none;" onclick="goToToday()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 6L4.5 12l6 6"/></svg> Back to today</button>
             </div>
         </div>
 
@@ -1065,7 +1066,6 @@
                     <div class="score-row day-habits-row"><span class="score-label"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#34C759;"><path d="M12.5 21.5L13.3 17.2C11 18 8.5 17.5 7 16C5 16.5 3.5 15 3.8 13C2.5 11.5 2.8 9.5 4.2 8.3C4 6.5 5.5 5 7.5 5.2C8.5 3.8 11 3.5 12.5 4.8C14 3.5 16.5 4 17.5 5.5C19.5 5 21.5 6.8 21 9C22 10.5 21.5 12.5 20 13.2C20 15.5 18 17 16 16.5L16.2 21.5C15 22 13.7 22 12.5 21.5Z"/><path d="M7 9.6C7.2 7.8 9 6.8 10.4 7.6M12.2 11.2C12.4 8.8 14.6 7.4 16.8 8.2M9.2 13.4c1.4 1.4 3.8 1.4 5.2 0M17.6 11.2c0 1.7-1.3 2.9-2.8 2.7"/></svg> Habits</span><span class="day-habit-chips" id="cal-day-habits">-</span></div>
                     <div id="cal-day-note" style="font-size:13px; color:#8E8E93; font-weight:600; margin-top:14px;"></div>
                     <button id="cal-edit-btn" class="btn-edit-past" style="display:none;" onclick="openPastEditSheet()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.8 6.2l3 3"/></svg> Edit this day</button>
-                    <button class="btn-sync" id="cal-today-btn" style="display:none;" onclick="goToToday()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 6L4.5 12l6 6"/></svg> Back to today</button>
                 </div>
                     <div class="day-view-list" id="cal-day-list"></div>
                 </div>
@@ -1175,6 +1175,7 @@
         <button class="footer-btn" id="ftab-stats" onclick="switchPage('stats')"><span class="f-icon"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M6 20.5v-5.5M11 20.5v-11M16 20.5v-8M21 20.5V8"/></svg></span><span class="f-label">Stats</span></button>
     </nav>
 <div id="app-toast" role="status"></div>
+    <button id="floating-today-btn" onclick="goToToday()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 6L4.5 12l6 6"/></svg> Back to today</button>
     <div id="modal-batch" class="modal-overlay" onclick="closeModal('modal-batch')">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header"><div class="modal-title">Add Exercises</div><button class="btn-close" onclick="closeModal('modal-batch')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
@@ -1299,7 +1300,6 @@
             </div>
             <div class="dp-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
             <div class="dp-grid" id="dp-grid"></div>
-            <button class="btn-confirm-add" onclick="closeModal('modal-date'); goToToday();">Back to today</button>
         </div>
     </div>
 
@@ -1534,7 +1534,35 @@
     let genFocus = new Set();
     
     // --- TIME TRAVEL & HISTORY ---
-    let viewingDateStr = new Date().toISOString().split('T')[0]; // "2026-02-02"
+    let viewingDateStr = new Date().toISOString().split('T')[0]; // Today tab date, always today
+    let calDateStr = viewingDateStr; // Calendar tab selection, independent of Today
+    let calLog = [];
+    let calHabits = null;
+    function emptyHabits() {
+        return {
+            water: { current: 0, goal: 8 },
+            veggies: { current: 0, goal: 5 },
+            fruits: { current: 0, goal: 5 },
+            snacks: { current: 0, goal: 2 }
+        };
+    }
+    function loadCalDay() {
+        const todayStr = new Date().toISOString().split('T')[0];
+        if (calDateStr === todayStr) {
+            calLog = dailyLog;
+            calHabits = habitsData;
+            return;
+        }
+        const cached = cloudHistoryCache[calDateStr];
+        calLog = cached ? JSON.parse(JSON.stringify(cached.log || [])) : [];
+        calHabits = cached && cached.habits ? JSON.parse(JSON.stringify(cached.habits)) : emptyHabits();
+    }
+    function updateFloatingTodayBtn() {
+        const btn = document.getElementById('floating-today-btn');
+        if (!btn) return;
+        const todayStr = new Date().toISOString().split('T')[0];
+        btn.classList.toggle('show', currentPage === 'calendar' && calDateStr !== todayStr);
+    }
     let isPastMode = false;
     let isEditingPast = false;
     let isHistoryLoading = true; // Track loading state
@@ -1656,7 +1684,7 @@
         try {
             // Start Loading Animation
             isHistoryLoading = true;
-            renderCalendar(new Date(viewingDateStr));
+            renderCalendar();
 
             // Fetch raw rows with ?action=history
             const res = await fetch(API_URL + "?action=history");
@@ -1739,7 +1767,7 @@
             console.log("Cloud History Processed:", cloudHistoryCache);
             
             // Re-render Calendar to show dots
-            renderCalendar(new Date(viewingDateStr));
+            renderCalendar();
             
             // Re-load current view in case we just fetched data for it
             loadDataForDate(viewingDateStr);
@@ -1749,7 +1777,7 @@
         } catch (e) {
             console.error("Failed to fetch cloud history", e);
             isHistoryLoading = false;
-            renderCalendar(new Date(viewingDateStr));
+            renderCalendar();
         }
     }
 
@@ -1774,7 +1802,7 @@
         const todayStr = new Date().toISOString().split('T')[0];
 
         // Title follows the SELECTED date, not the strip window.
-        const selected = new Date(viewingDateStr + 'T12:00:00');
+        const selected = new Date(calDateStr + 'T12:00:00');
         monthTitle.innerText = selected.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
         for (let i = -14; i <= 7; i++) {
@@ -1783,7 +1811,7 @@
 
             const dateStr = d.toISOString().split('T')[0];
             const isToday = dateStr === todayStr;
-            const isSelected = dateStr === viewingDateStr;
+            const isSelected = dateStr === calDateStr;
             const isFuture = dateStr > todayStr;
 
             // Check Cloud Cache for Dots
@@ -1822,23 +1850,13 @@
     }
 
     function selectDate(date) {
-        viewingDateStr = date.toISOString().split('T')[0];
-        const todayStr = new Date().toISOString().split('T')[0];
-        
-        isPastMode = viewingDateStr !== todayStr;
-        // Clean up edit mode UI if active before switching
-        if (isEditingPast) {
-            document.getElementById('edit-mode-actions').style.display = 'none';
-            document.querySelector('.score-card-bg').classList.remove('edit-active');
-        }
-        isEditingPast = false; 
-
-        renderCalendar(date);
-        loadDataForDate(viewingDateStr);
-        updateUIForTimeTravel(date);
-        // Picking today is "back to tracking": if the user picked it from the
-        // Calendar page, take them to the Today page where logging lives.
-        if (!isPastMode && currentPage === 'calendar') switchPage('today');
+        // Calendar tab only. The Today tab always shows today.
+        calDateStr = typeof date === 'string' ? date : date.toISOString().split('T')[0];
+        isEditingPast = false;
+        loadCalDay();
+        renderCalendar(new Date(calDateStr + 'T12:00:00'));
+        renderDayView();
+        updateFloatingTodayBtn();
     }
 
     function loadDataForDate(dateStr) {
@@ -1880,8 +1898,9 @@
         updateScorecardStatus();
         renderLog();
         renderHistory();
+        if (!isEditingPast) loadCalDay();
         renderDayView();
-        initHabits(); 
+        initHabits();
     }
 
     function updateUIForTimeTravel(date) {
@@ -1893,26 +1912,7 @@
         const emptyState = document.getElementById('empty-past-state');
         const nutContent = document.getElementById('nutrition-content-area');
 
-        if (isPastMode) {
-            setNamePill(currentUser);
-            
-            banner.style.display = 'block';
-            banner.innerHTML = icon('calendar', 15) + '<span>Viewing Record: ' + date.toLocaleDateString() + '</span>';
-
-            updateShareBtnVisibility();
-            editBtn.style.display = canEditPastDay() ? 'block' : 'none';
-
-            workContent.classList.add('read-only-mask');
-            nutContent.classList.add('read-only-mask');
-            
-            if (dailyLog.length === 0) {
-                workContent.style.display = 'none';
-                emptyState.style.display = 'block';
-            } else {
-                workContent.style.display = 'block';
-                emptyState.style.display = 'none';
-            }
-
+        if (false) {
         } else {
             setNamePill(currentUser);
             banner.style.display = 'none';
@@ -1931,7 +1931,7 @@
     const PAST_EDIT_WINDOW_DAYS = 10;
     function pastEditDaysAgo() {
         const today = new Date(); today.setHours(12,0,0,0);
-        const view = new Date(viewingDateStr + 'T12:00:00');
+        const view = new Date(calDateStr + 'T12:00:00');
         return Math.round((today - view) / (1000 * 60 * 60 * 24));
     }
     function canEditPastDay() {
@@ -2496,7 +2496,7 @@
         const inp = document.getElementById('pe-search');
         const name = inp ? inp.value.trim() : '';
         if (!name) return;
-        dailyLog.push({ name: name, img: '', guide: 'Custom', type: 'custom', loc: [] });
+        calLog.push({ name: name, img: '', guide: 'Custom', type: 'custom', loc: [] });
         inp.value = '';
         renderPastEditList();
         refreshPastEditPicker();
@@ -2696,15 +2696,18 @@
     }
 
     function syncToCloud() {
+        syncDayToCloud(viewingDateStr, dailyLog, habitsData);
+    }
+    function syncDayToCloud(dateStr, log, habits) {
         const finalName = currentUser || document.getElementById('other-input').value;
-        const habitStr = `W:${habitsData.water.current}, V:${habitsData.veggies.current}, F:${habitsData.fruits.current}, S:${habitsData.snacks.current}`;
+        const habitStr = `W:${habits.water.current}, V:${habits.veggies.current}, F:${habits.fruits.current}, S:${habits.snacks.current}`;
         // Minutes ride inside the existing workout string ("Running (45m)") so
         // the Sheet format and any streak logic keep working unchanged.
-        const workoutStr = dailyLog.length > 0 ? dailyLog.map(i => formatLogItemName(i)).join(", ") : "Rest Day";
-        
+        const workoutStr = log.length > 0 ? log.map(i => formatLogItemName(i)).join(", ") : "Rest Day";
+
         // This Date is the "Target Date" for Column F
         // Format nicely like "2/2/2026" so Sheets parses it easily
-        const d = new Date(viewingDateStr);
+        const d = new Date(dateStr);
         // Correct time zone offset issues by using UTC methods for the string parts
         const dateStringForSheet = (d.getUTCMonth()+1) + '/' + d.getUTCDate() + '/' + d.getUTCFullYear();
 
@@ -2735,18 +2738,18 @@
         });
 
         // Update local cache immediately so UI feels instant
-        cloudHistoryCache[viewingDateStr] = {
-            log: dailyLog,
-            habits: habitsData,
+        cloudHistoryCache[dateStr] = {
+            log: log,
+            habits: habits,
             timestamp: new Date().toISOString()
         };
         if (Array.isArray(cloudActiveDates)) {
-            const has = dayHasLog();
-            const idx = cloudActiveDates.indexOf(viewingDateStr);
-            if (has && idx < 0) { cloudActiveDates.push(viewingDateStr); cloudActiveDates.sort(); }
+            const has = (log && log.length > 0) || ['water', 'veggies', 'fruits', 'snacks'].some(h => habits[h] && habits[h].current > 0);
+            const idx = cloudActiveDates.indexOf(dateStr);
+            if (has && idx < 0) { cloudActiveDates.push(dateStr); cloudActiveDates.sort(); }
             if (!has && idx >= 0) cloudActiveDates.splice(idx, 1);
         }
-        renderCalendar(d);
+        renderCalendar();
         renderDayView();
         renderYearGrid();
         renderChallengeCard();
@@ -2942,7 +2945,8 @@
             const btn = document.getElementById('ftab-' + pg);
             if (btn) btn.classList.toggle('active', pg === name);
         });
-        if (name === 'calendar') { renderCalendar(new Date(viewingDateStr + 'T12:00:00')); renderDayView(); }
+        if (name === 'calendar') { loadCalDay(); renderCalendar(new Date(calDateStr + 'T12:00:00')); renderDayView(); }
+        updateFloatingTodayBtn();
         if (name === 'stats') updateStatsView();
         if (name === 'leaderboard' && familyData.length > 0) renderLeaderboardCard();
         const scroller = document.querySelector('.app-content');
@@ -2972,18 +2976,10 @@
         setScorecardHeader();
         const el = document.getElementById('header-selected-date');
         if (!el) return;
-        const backBtn = document.getElementById('back-to-today-btn');
         const selected = new Date(viewingDateStr + 'T12:00:00');
         const label = selected.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        if (isPastMode) {
-            el.innerText = label + ' \u00B7 Past day';
-            el.classList.add('past');
-            if (backBtn) backBtn.style.display = 'block';
-        } else {
-            el.innerText = 'Today \u00B7 ' + label;
-            el.classList.remove('past');
-            if (backBtn) backBtn.style.display = 'none';
-        }
+        el.innerText = 'Today \u00B7 ' + label;
+        el.classList.remove('past');
     }
 
     function shiftCalendar(days) {
@@ -3044,20 +3040,21 @@
         if (!value) return;
         const todayStr = new Date().toISOString().split('T')[0];
         if (value > todayStr) return;
-        if (value !== todayStr) switchPage('calendar');
-        selectDate(new Date(value + 'T12:00:00'));
+        switchPage('calendar');
+        selectDate(value);
     }
 
     function goToToday() {
         selectDate(new Date());
         switchPage('today');
+        updateFloatingTodayBtn();
     }
 
     /* --- Calendar page: day view for the selected date --- */
     function renderDayView() {
         const title = document.getElementById('cal-day-title');
         if (!title) return;
-        const d = new Date(viewingDateStr + 'T12:00:00');
+        const d = new Date(calDateStr + 'T12:00:00');
         title.innerText = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
         const badge = document.getElementById('cal-day-badge');
         badge.innerText = currentUser || 'Select athlete';
@@ -3067,10 +3064,10 @@
         const list = document.getElementById('cal-day-exercises');
         list.innerHTML = '';
         let cardio = 0;
-        if (!dailyLog || dailyLog.length === 0) {
+        if (!calLog || calLog.length === 0) {
             list.innerHTML = '<div style="text-align:center; padding:24px; color:#aaa; font-weight:600;">' + icon('moon', 38) + '<br>Rest Day<br><span style="font-size:12px;">No workout recorded.</span></div>';
         } else {
-            dailyLog.forEach(item => {
+            calLog.forEach(item => {
                 if (item.minutes) cardio += item.minutes;
                 const row = document.createElement('div');
                 row.className = 'day-view-exercise';
@@ -3083,21 +3080,20 @@
         }
         document.getElementById('cal-day-cardio').innerText = cardio + ' min';
         document.getElementById('cal-day-habits').innerHTML =
-            [['Water', habitsData.water], ['Veggies', habitsData.veggies], ['Fruits', habitsData.fruits], ['Snacks', habitsData.snacks]]
+            [['Water', calHabits.water], ['Veggies', calHabits.veggies], ['Fruits', calHabits.fruits], ['Snacks', calHabits.snacks]]
                 .map(([label, h]) => '<span class="day-habit-chip">' + label + ' <b>' + h.current + '/' + h.goal + '</b></span>').join('');
 
         const note = document.getElementById('cal-day-note');
         const editBtn = document.getElementById('cal-edit-btn');
-        const todayBtn = document.getElementById('cal-today-btn');
-        if (isPastMode) {
-            note.innerText = isEditingPast ? 'Editing this day in the pop-up above.' : (canEditPastDay() ? 'This is a past day. Tap Edit this day to fix it right here.' : 'This is a past day. It is view only; past days can only be edited within the last 10 days.');
+        const todayStr = new Date().toISOString().split('T')[0];
+        if (calDateStr !== todayStr) {
+            note.innerText = canEditPastDay() ? 'This is a past day. Tap Edit this day to fix it right here.' : 'This is a past day. It is view only; past days can only be edited within the last 10 days.';
             editBtn.style.display = canEditPastDay() ? 'block' : 'none';
-            todayBtn.style.display = 'flex';
         } else {
             note.innerText = 'This is today. Log workouts and habits on the Today tab.';
             editBtn.style.display = 'none';
-            todayBtn.style.display = 'none';
         }
+        updateFloatingTodayBtn();
     }
 
     function editSelectedDay() {
@@ -3114,16 +3110,16 @@
     let pastEditSnapshot = null;
     function openPastEditSheet() {
         if (!currentUser) { alert('Please select who you are first by clicking "Select athlete" at the top.'); return; }
-        if (!isPastMode) { goToToday(); return; }
+        if (calDateStr === new Date().toISOString().split('T')[0]) { goToToday(); return; }
         if (!canEditPastDay()) { alert('Past days can only be edited within the last 10 days. Older days are view only.'); return; }
-        pastEditSnapshot = JSON.parse(JSON.stringify({ log: dailyLog || [], habits: habitsData }));
+        pastEditSnapshot = JSON.parse(JSON.stringify({ log: calLog || [], habits: calHabits }));
         isEditingPast = true;
         selectedBatch.clear();
         const searchInp = document.getElementById('pe-search');
         if (searchInp) searchInp.value = '';
         const peRow = document.getElementById('pe-custom-row');
         if (peRow) peRow.style.display = 'none';
-        document.getElementById('pe-date-label').innerText = new Date(viewingDateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('pe-date-label').innerText = new Date(calDateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
         renderPastEditList();
         renderPastEditHabits();
         refreshPastEditPicker();
@@ -3133,10 +3129,10 @@
     function renderPastEditList() {
         const list = document.getElementById('pe-list');
         if (!list) return;
-        if (!dailyLog || dailyLog.length === 0) {
+        if (!calLog || calLog.length === 0) {
             list.innerHTML = '<div style="text-align:center; padding:18px; color:#aaa; font-weight:600;">Nothing logged this day yet.</div>';
         } else {
-            list.innerHTML = dailyLog.map((item, idx) => {
+            list.innerHTML = calLog.map((item, idx) => {
                 const meta = item.minutes ? ' \u00B7 ' + item.minutes + ' min' : '';
                 return '<div class="pe-row"><span>' + escapeHtml(item.name) + escapeHtml(meta) + '</span><button class="btn-undo" onclick="removePastEditItem(' + idx + ')">' + icon('x', 14) + '</button></div>';
             }).join('');
@@ -3149,7 +3145,7 @@
         const labels = { water: 'Water', veggies: 'Veggies', fruits: 'Fruits', snacks: 'Snacks' };
         wrap.innerHTML = '';
         ['water', 'veggies', 'fruits', 'snacks'].forEach(h => {
-            const goal = habitsData[h].goal;
+            const goal = calHabits[h].goal;
             const row = document.createElement('div');
             row.className = 'pe-habit-row';
             const label = document.createElement('span');
@@ -3160,11 +3156,11 @@
             circles.className = 'pe-circle-row';
             for (let i = 0; i < goal; i++) {
                 const c = document.createElement('div');
-                c.className = 'habit-circle' + (i < habitsData[h].current ? ' active' : '');
-                if (i < habitsData[h].current) c.style.background = colors[h];
+                c.className = 'habit-circle' + (i < calHabits[h].current ? ' active' : '');
+                if (i < calHabits[h].current) c.style.background = colors[h];
                 c.onclick = () => {
-                    const cVal = habitsData[h].current;
-                    habitsData[h].current = (cVal === i + 1 && i === 0) ? 0 : i + 1;
+                    const cVal = calHabits[h].current;
+                    calHabits[h].current = (cVal === i + 1 && i === 0) ? 0 : i + 1;
                     renderPastEditHabits();
                     renderDayView();
                     updateScorecardStatus();
@@ -3174,7 +3170,7 @@
             row.appendChild(circles);
             const count = document.createElement('span');
             count.className = 'pe-habit-count';
-            count.innerText = habitsData[h].current + '/' + goal;
+            count.innerText = calHabits[h].current + '/' + goal;
             row.appendChild(count);
             wrap.appendChild(row);
         });
@@ -3213,16 +3209,16 @@
         }
     }
     function removePastEditItem(idx) {
-        dailyLog.splice(idx, 1);
+        calLog.splice(idx, 1);
         renderPastEditList();
         renderDayView();
     }
     function clearPastEditAll() {
-        const hasHabits = ['water', 'veggies', 'fruits', 'snacks'].some(k => habitsData[k] && habitsData[k].current > 0);
-        if ((!dailyLog || dailyLog.length === 0) && !hasHabits) return;
+        const hasHabits = ['water', 'veggies', 'fruits', 'snacks'].some(k => calHabits[k] && calHabits[k].current > 0);
+        if ((!calLog || calLog.length === 0) && !hasHabits) return;
         if (!confirm('Clear everything logged for this day?')) return;
-        dailyLog = [];
-        ['water', 'veggies', 'fruits', 'snacks'].forEach(k => { if (habitsData[k]) habitsData[k].current = 0; });
+        calLog = [];
+        ['water', 'veggies', 'fruits', 'snacks'].forEach(k => { if (calHabits[k]) calHabits[k].current = 0; });
         renderPastEditList();
         renderPastEditHabits();
         renderDayView();
@@ -3236,7 +3232,7 @@
                 details.minutes = selectedCardioMinutes[name] || 30;
                 details.kind = 'cardio';
             }
-            dailyLog.push(details);
+            calLog.push(details);
         });
         selectedBatch.clear();
         renderPastEditList();
@@ -3248,7 +3244,7 @@
         const inp = document.getElementById('pe-custom-input');
         const name = inp.value.trim();
         if (!name) { inp.focus(); return; }
-        dailyLog.push({ name: name, img: '', guide: 'Custom', type: 'custom', loc: [] });
+        calLog.push({ name: name, img: '', guide: 'Custom', type: 'custom', loc: [] });
         inp.value = '';
         renderPastEditList();
         renderDayView();
@@ -3256,26 +3252,26 @@
     function savePastEditSheet() {
         pastEditSnapshot = null;
         document.getElementById('modal-past-edit').style.display = 'none';
-        syncToCloud();
         isEditingPast = false;
+        selectedBatch.clear();
+        updateConfirmLabel();
+        syncDayToCloud(calDateStr, calLog, calHabits);
         renderDayView();
-        renderHistory();
-        renderLog();
-        initHabits();
-        updateScorecardStatus();
-        updateUIForTimeTravel(new Date(viewingDateStr + 'T12:00:00'));
+        showToast('Saved ' + new Date(calDateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), null);
     }
     function closePastEditSheet(cancel) {
+        // Clicking out cancels. Nothing stays in editing state.
         if (cancel && pastEditSnapshot) {
-            dailyLog = pastEditSnapshot.log;
-            habitsData = pastEditSnapshot.habits;
-            renderDayView();
-            renderHistory();
-            initHabits();
+            calLog = pastEditSnapshot.log;
+            calHabits = pastEditSnapshot.habits;
         }
         pastEditSnapshot = null;
         isEditingPast = false;
+        selectedBatch.clear();
+        updateConfirmLabel();
         closeModal('modal-past-edit');
+        renderDayView();
+        updateFloatingTodayBtn();
     }
 
     // --- WRAPPED LOGIC (pure) ---
