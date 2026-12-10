@@ -4237,10 +4237,11 @@
     function openCoverCatalogue(e) {
         if (e) e.stopPropagation();
         const rec = recommendedCoverFor(currentUser);
+        const ordered = WRAPPED_COVER_PICS.slice().sort((a, b) => (a.id === rec ? -1 : b.id === rec ? 1 : 0));
         let cells = '';
-        for (let i = 0; i < WRAPPED_COVER_PICS.length; i++) {
-            const p = WRAPPED_COVER_PICS[i];
-            cells += '<button type="button" class="w-cover-cell' + (p.id === wrappedCoverPic ? ' sel' : '') + '" data-pic="' + p.id + '" onclick="selectWrappedCover(\'' + p.id + '\')" aria-label="' + p.label + '"><img src="' + p.thumb + '" alt="" loading="lazy"><span class="w-cover-cellname">' + p.label + '</span>' + (p.id === rec ? '<span class="w-cover-rec">Recommended</span>' : '') + '</button>';
+        for (let i = 0; i < ordered.length; i++) {
+            const p = ordered[i];
+            cells += '<button type="button" class="w-cover-cell' + (p.id === wrappedCoverPic ? ' sel' : '') + '" data-pic="' + p.id + '" onclick="selectWrappedCover(\'' + p.id + '\')" aria-label="' + p.label + '"><img src="' + p.thumb + '" alt="" loading="lazy"><span class="w-cover-cellname">' + p.label + '</span>' + (p.id === rec ? '<span class="w-cover-rec">Picked for you</span>' : '') + '</button>';
         }
         document.getElementById('w-cover-grid').innerHTML = cells;
         document.getElementById('w-cover-scroll').scrollTop = 0;
@@ -4260,13 +4261,15 @@
         if (img) img.src = wrappedPicThumb(pic);
         const el = document.getElementById('w-picked-name');
         if (el) el.textContent = wrappedPicLabel(pic);
-        const pickBtn = document.getElementById('w-pick-btn');
-        if (pickBtn) pickBtn.style.display = 'none';
         const shareBtn = document.getElementById('w-share-btn');
-        if (shareBtn) shareBtn.removeAttribute('disabled');
+        if (shareBtn) { shareBtn.classList.remove('w-pick-btn'); shareBtn.classList.add('w-btn'); }
         const hint = document.getElementById('w-share-hint');
         if (hint) hint.style.display = 'none';
         closeCoverCatalogue();
+    }
+    function handleShareTap(e) {
+        if (!wrappedCoverPicked) { openCoverCatalogue(e); return; }
+        shareWrapped();
     }
     function finalCoverHtml() {
         if (wrappedPickUser !== currentUser) {
@@ -4281,10 +4284,9 @@
         const carousel = '<div class="w-carousel"><div class="w-car-row">' + imgs(row1) + imgs(row1) + '</div><div class="w-car-row rev">' + imgs(row2) + imgs(row2) + '</div></div>';
         const picked = wrappedCoverPicked;
         return carousel
-            + '<button type="button" class="w-pick-btn" id="w-pick-btn" onclick="openCoverCatalogue(event)"' + (picked ? ' style="display:none;"' : '') + '>Pick your cover</button>'
             + '<div class="w-picked-row' + (picked ? ' show' : '') + '" id="w-picked-row"><img id="w-picked-thumb" src="' + wrappedPicThumb(wrappedCoverPic) + '" alt=""><span class="w-cover-name" id="w-picked-name">' + wrappedPicLabel(wrappedCoverPic) + '</span><button type="button" class="w-picked-change" onclick="openCoverCatalogue(event)">Change</button></div>'
-            + '<button class="w-btn" id="w-share-btn" style="margin-top:16px;" onclick="shareWrapped()"' + (picked ? '' : ' disabled') + '>' + icon('share', 19) + ' Share my Wrapped</button>'
-            + (picked ? '' : '<div class="w-share-hint" id="w-share-hint">Pick a cover to unlock sharing</div>');
+            + '<button type="button" class="' + (picked ? 'w-btn' : 'w-pick-btn') + '" id="w-share-btn" style="margin-top:16px;" onclick="handleShareTap(event)">' + icon('share', 19) + ' Share Wrapped</button>'
+            + (picked ? '' : '<div class="w-share-hint" id="w-share-hint">First pick your cover</div>');
     }
     function wrappedCoverImageUrl(name, pic) {
         return wrappedPicThumb(pic).replace('/236x/', '/564x/');
