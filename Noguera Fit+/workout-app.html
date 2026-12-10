@@ -1204,18 +1204,6 @@
                     </div>
                 </div>
 
-                <div class="chart-section">
-                    <div class="chart-title"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#FF9500;"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5.5H4.2A3.2 3.2 0 0 0 7.3 9.5M17 5.5h2.8a3.2 3.2 0 0 1-3.1 4"/><path d="M12 14v2.5M9 20.5h6M10 16.5h4l.6 4H9.4l.6-4z"/></svg> Top Exercises</div>
-                    <div id="top-workouts-list">
-                        <div class="bar-chart">
-                            <div class="bar-col"><div class="skeleton-text" style="width:100%;height:60px;border-radius:6px;"></div><div class="skeleton-text" style="width:70%;height:8px;margin-top:4px;"></div></div>
-                            <div class="bar-col"><div class="skeleton-text" style="width:100%;height:40px;border-radius:6px;"></div><div class="skeleton-text" style="width:70%;height:8px;margin-top:4px;"></div></div>
-                            <div class="bar-col"><div class="skeleton-text" style="width:100%;height:50px;border-radius:6px;"></div><div class="skeleton-text" style="width:70%;height:8px;margin-top:4px;"></div></div>
-                            <div class="bar-col"><div class="skeleton-text" style="width:100%;height:30px;border-radius:6px;"></div><div class="skeleton-text" style="width:70%;height:8px;margin-top:4px;"></div></div>
-                            <div class="bar-col"><div class="skeleton-text" style="width:100%;height:20px;border-radius:6px;"></div><div class="skeleton-text" style="width:70%;height:8px;margin-top:4px;"></div></div>
-                        </div>
-                    </div>
-                </div>
 
                 <div class="chart-section">
                     <div class="chart-title">Your workout days</div>
@@ -1232,7 +1220,7 @@
                 <div class="chart-section"><div class="chart-title">Home vs gym</div><div id="stats-homegym"></div></div>
                 <div class="chart-section"><div class="chart-title">Favorite pairing</div><div id="stats-pairing"></div></div>
                 <div class="chart-section"><div class="chart-title">New moves</div><div id="stats-newmoves"></div></div>
-                <div class="chart-section"><div class="chart-title">Water and tomorrow</div><div id="stats-habitlink"></div></div>
+                <div class="chart-section"><div class="chart-title">Water vs workouts</div><div id="stats-habitlink"></div></div>
                 <div class="chart-section"><div class="chart-title">Family overlap</div><div id="stats-family"></div></div>
                 <div class="chart-section"><div class="chart-title">The comeback</div><div id="stats-comeback"></div></div>
 
@@ -2142,7 +2130,7 @@
 
         const barColors = ['#007AFF','#34C759','#FF9500','#FF3B30','#AF52DE'];
 
-        if (sorted.length > 0) {
+        if (listContainer && sorted.length > 0) {
             const maxCount = sorted[0][1];
             let html = '<div class="bar-chart">';
             sorted.forEach(([name, cnt], i) => {
@@ -2156,7 +2144,7 @@
             });
             html += '</div>';
             listContainer.innerHTML = html;
-        } else {
+        } else if (listContainer) {
             listContainer.innerHTML = `<div style="text-align:center; padding:20px; color:#8E8E93; font-size:14px; font-weight:600;">No workouts logged yet.<br><button type="button" class="custom-cta" style="max-width:none; font-size:15px; margin-top:8px;" onclick="switchPage('today')">Log your first workout</button></div>`;
         }
     }
@@ -2198,6 +2186,14 @@
         }
         wdEl.innerHTML = statsPatternBars(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], u.weekdayCounts, '#007AFF');
         ltEl.innerHTML = statsPatternBars(['Morning', 'Midday', 'Afternoon', 'Evening', 'Night'], u.logTimeCounts, '#AF52DE');
+        if (u.logMinutesN > 0) {
+            const avg = Math.round(u.logMinutesTotal / u.logMinutesN);
+            const h24 = Math.floor(avg / 60) % 24, mins = avg % 60;
+            const ampm = h24 >= 12 ? 'PM' : 'AM';
+            const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+            ltEl.innerHTML += '<div class="an-note" style="text-align:center;">You usually log around <b style="color:#1C1C1E;">'
+                + h12 + ':' + String(mins).padStart(2, '0') + ' ' + ampm + '</b> on average.</div>';
+        }
     }
 
     function updateStatsWrappedEntry() {
@@ -2269,12 +2265,12 @@
         let html = '';
 
         // Overview tiles
-        html += '<div class="stats-grid" style="margin-top:4px;">'
+        html += '<div class="chart-section"><div class="chart-title">Your totals</div><div class="stats-grid" style="margin-top:0;">'
             + '<div class="stat-box"><div class="stat-val">' + u.activeDays + '</div><span class="stat-label">Active days</span></div>'
             + '<div class="stat-box"><div class="stat-val">' + u.totalExercises + '</div><span class="stat-label">Exercises logged</span></div>'
             + '<div class="stat-box"><div class="stat-val">' + u.longestStreak + '</div><span class="stat-label">Longest streak (days)</span></div>'
             + '<div class="stat-box"><div class="stat-val">' + curStreak + '</div><span class="stat-label">Current streak (days)</span></div>'
-            + '</div>';
+            + '</div></div>';
 
         // Top exercises, ranked top 5 with counts and share of total
         const top5 = Object.keys(u.exerciseCounts)
@@ -2284,10 +2280,13 @@
         html += '<div class="chart-section"><div class="chart-title">' + icon('trophy', 15) + ' Top Exercises</div>';
         top5.forEach((ex, i) => {
             const pct = u.totalExercises > 0 ? Math.round((ex.count / u.totalExercises) * 100) : 0;
+            const barW = top5[0].count > 0 ? Math.round(ex.count / top5[0].count * 100) : 0;
             html += '<div class="stats-rank-row"><span class="stats-rank-num">' + (i + 1) + '</span>'
                 + '<span class="stats-rank-name">' + escapeHtml(ex.name) + '</span>'
                 + '<span class="stats-rank-count">' + ex.count + '</span>'
-                + '<span class="stats-rank-pct">' + pct + '%</span></div>';
+                + '<span class="stats-rank-pct">' + pct + '%</span></div>'
+                + '<div style="height:8px; background:#F2F2F7; border-radius:99px; margin:2px 0 12px 34px; overflow:hidden;">'
+                + '<div style="height:100%; width:' + barW + '%; background:#007AFF; border-radius:99px;"></div></div>';
         });
         html += '</div>';
 
@@ -3516,6 +3515,7 @@
             cardioSessions: 0,
             weekdayCounts: [0, 0, 0, 0, 0, 0, 0],
             logTimeCounts: [0, 0, 0, 0, 0],
+            logMinutesTotal: 0, logMinutesN: 0,
             firstDate: rows.length ? rows[0].iso : null,
             lastDate: rows.length ? rows[rows.length - 1].iso : null
         };
@@ -3533,7 +3533,10 @@
                 const dow = (new Date(r.iso + 'T12:00:00').getDay() + 6) % 7;
                 stats.weekdayCounts[dow]++;
                 if (r.ts) {
-                    const hr = new Date(r.ts).getHours();
+                    const _d = new Date(r.ts);
+                    const hr = _d.getHours();
+                    stats.logMinutesTotal += hr * 60 + _d.getMinutes();
+                    stats.logMinutesN++;
                     const bucket = hr >= 5 && hr < 11 ? 0 : hr < 14 ? 1 : hr < 18 ? 2 : hr < 23 ? 3 : 4;
                     stats.logTimeCounts[bucket]++;
                 }
@@ -3657,6 +3660,7 @@
             else { missN++; if (activeSet.has(next)) missNext++; }
         });
         a.habitLink = { hitN: hitN, hitNext: hitNext, missN: missN, missNext: missNext };
+        a.waterScatter = mine.map(r => ({ w: r.habits.water || 0, ex: r.exercises.length }));
         // Family overlap
         const myDays = {};
         active.forEach(r => { myDays[r.iso] = r.ts || 0; });
@@ -3705,15 +3709,20 @@
         });
         const col = g => heatColor(shares[g], maxShare);
         const svg = '<svg viewBox="0 0 120 192" style="height:' + (height || 185) + 'px; width:auto; display:block;" role="img" aria-label="Muscle balance heat map">'
-            + '<ellipse cx="60" cy="180" rx="47" ry="8" fill="' + col('studio') + '"/>'
-            + '<rect x="43" y="106" width="13" height="64" rx="6.5" fill="' + col('lower') + '"/>'
-            + '<rect x="64" y="106" width="13" height="64" rx="6.5" fill="' + col('lower') + '"/>'
-            + '<rect x="21" y="46" width="11" height="58" rx="5.5" fill="' + col('upper') + '" transform="rotate(11 26 48)"/>'
-            + '<rect x="88" y="46" width="11" height="58" rx="5.5" fill="' + col('upper') + '" transform="rotate(-11 94 48)"/>'
-            + '<rect x="39" y="40" width="42" height="38" rx="13" fill="' + col('upper') + '"/>'
-            + '<rect x="39" y="76" width="42" height="36" rx="12" fill="' + col('core') + '"/>'
-            + '<circle cx="60" cy="24" r="13" fill="#C7C7CC"/>'
-            + '<path d="M60 66c-2.2-4.4-8.6-5-11-1.6-2.2 3.1-.6 7.4 2.6 10.2L60 82l8.4-7.4c3.2-2.8 4.8-7.1 2.6-10.2C68.6 61 62.2 61.6 60 66z" fill="' + col('cardio') + '" stroke="white" stroke-width="2"/>'
+            + '<ellipse cx="60" cy="182" rx="46" ry="7" fill="' + col('studio') + '"/>'
+            + '<path d="M47 104c-1 22-2 44-3 62" stroke="' + col('lower') + '" stroke-width="15" stroke-linecap="round" fill="none"/>'
+            + '<path d="M73 104c1 22 2 44 3 62" stroke="' + col('lower') + '" stroke-width="15" stroke-linecap="round" fill="none"/>'
+            + '<ellipse cx="41" cy="172" rx="10" ry="5.5" fill="#48484A"/><ellipse cx="79" cy="172" rx="10" ry="5.5" fill="#48484A"/>'
+            + '<path d="M40 50c-8 14-13 30-14 46" stroke="' + col('upper') + '" stroke-width="13" stroke-linecap="round" fill="none"/>'
+            + '<path d="M80 50c8 14 13 30 14 46" stroke="' + col('upper') + '" stroke-width="13" stroke-linecap="round" fill="none"/>'
+            + '<circle cx="26" cy="100" r="7" fill="' + col('upper') + '"/><circle cx="94" cy="100" r="7" fill="' + col('upper') + '"/>'
+            + '<path d="M38 44c7-5 37-5 44 0 3 12 3 24 1 34H37c-2-10-2-22 1-34z" fill="' + col('upper') + '"/>'
+            + '<path d="M37 78h46c1 12-1 24-6 32H43c-5-8-7-20-6-32z" fill="' + col('core') + '"/>'
+            + '<circle cx="60" cy="23" r="14" fill="#E8E8EC"/>'
+            + '<path d="M46.5 18a14 14 0 0 1 27 0l-2.5 1.5a12 12 0 0 0-22 0z" fill="#FF9500"/>'
+            + '<circle cx="55" cy="24" r="1.8" fill="#48484A"/><circle cx="65" cy="24" r="1.8" fill="#48484A"/>'
+            + '<path d="M55 29c1.6 1.8 8.4 1.8 10 0" stroke="#48484A" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+            + '<path d="M60 62c-2.2-4.4-8.6-5-11-1.6-2.2 3.1-.6 7.4 2.6 10.2L60 78l8.4-7.4c3.2-2.8 4.8-7.1 2.6-10.2C68.6 57 62.2 57.6 60 62z" fill="' + col('cardio') + '" stroke="white" stroke-width="2"/>'
             + '</svg>';
         const legend = Object.keys(labels).map(g =>
             '<div class="an-legend-row"><span class="an-dot" style="background:' + col(g) + ';"></span>'
@@ -3798,29 +3807,63 @@
         } else els['stats-pairing'].innerHTML = anEmpty('Log a few multi-exercise days and your go-to combo will show up here.');
         // New moves
         if (a.newMoves.length > 0) {
-            const latest = a.newMoves[0];
+            const chips = a.newMoves.slice(0, 8).map(x =>
+                '<span class="an-chip" style="font-size:13px; padding:8px 12px;">' + escapeHtml(x.name)
+                + ' <span style="color:#8E8E93; font-weight:600;">' + escapeHtml(chFmtDate(x.iso).replace(/,.*$/, '')) + '</span></span>').join('');
             els['stats-newmoves'].innerHTML = '<div class="an-flex"><span class="an-big">' + a.newMoves.length + '</span>'
-                + '<span style="font-weight:700; color:#636366; font-size:14px; line-height:1.4;">exercises first tried in ' + a.newMovesYear
-                + '<br>Latest: <b style="color:#1C1C1E;">' + escapeHtml(latest.name) + '</b> on ' + escapeHtml(chFmtDate(latest.iso)) + '</span></div>'
-                + (a.newMoves.length > 1 ? '<div class="an-note">Also new: ' + a.newMoves.slice(1, 5).map(x => escapeHtml(x.name)).join(', ') + '.</div>' : '');
+                + '<span style="font-weight:700; color:#636366; font-size:14px;">new in ' + a.newMovesYear + '</span></div>'
+                + '<div class="an-chips" style="justify-content:flex-start; flex-wrap:wrap; margin-top:12px;">' + chips
+                + (a.newMoves.length > 8 ? '<span class="an-chip" style="font-size:13px; padding:8px 12px; color:#8E8E93;">+' + (a.newMoves.length - 8) + ' more</span>' : '')
+                + '</div>';
         } else els['stats-newmoves'].innerHTML = anEmpty('No new exercises tried in ' + a.newMovesYear + ' yet.');
-        // Habit link
-        const hl = a.habitLink;
-        if (hl.hitN >= 5 && hl.missN >= 5) {
-            const hitPct = Math.round(hl.hitNext / hl.hitN * 100);
-            const missPct = Math.round(hl.missNext / hl.missN * 100);
-            els['stats-habitlink'].innerHTML = '<div class="an-vs">'
-                + '<div class="an-vs-box"><div class="an-vs-pct" style="color:#007AFF;">' + hitPct + '%</div><div class="an-vs-label">work out the day after hitting 8 glasses of water</div></div>'
-                + '<div class="an-vs-box"><div class="an-vs-pct" style="color:#8E8E93;">' + missPct + '%</div><div class="an-vs-label">work out the day after missing the water goal</div></div></div>'
-                + '<div class="an-note">Just a pattern in your logs, not proof the water did it.</div>';
-        } else els['stats-habitlink'].innerHTML = anEmpty('Needs more logged days on both sides before this means anything. Keep logging water.');
+        // Water vs exercises same day, scatter with trend
+        const wpts = a.waterScatter || [];
+        if (wpts.length >= 8) {
+            const W = 320, H = 190, padL = 30, padB = 26, padT = 10, padR = 10;
+            const maxEx = Math.max(4, Math.max.apply(null, wpts.map(p => p.ex)));
+            const X = w => padL + (w / 8) * (W - padL - padR);
+            const Y = e => H - padB - (e / maxEx) * (H - padB - padT);
+            const n = wpts.length;
+            const mw = wpts.reduce((s, p) => s + p.w, 0) / n;
+            const me = wpts.reduce((s, p) => s + p.ex, 0) / n;
+            let cov = 0, vw = 0, ve = 0;
+            wpts.forEach(p => { cov += (p.w - mw) * (p.ex - me); vw += (p.w - mw) * (p.w - mw); ve += (p.ex - me) * (p.ex - me); });
+            const r = (vw > 0 && ve > 0) ? cov / Math.sqrt(vw * ve) : 0;
+            const slope = vw > 0 ? cov / vw : 0;
+            const y0 = Math.max(0, Math.min(maxEx, me - slope * mw));
+            const y8 = Math.max(0, Math.min(maxEx, me + slope * (8 - mw)));
+            let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:auto; display:block;" role="img" aria-label="Scatter plot of water glasses against exercises logged the same day">';
+            [0, 2, 4, 6, 8].forEach(w => {
+                svg += '<line x1="' + X(w) + '" y1="' + padT + '" x2="' + X(w) + '" y2="' + (H - padB) + '" stroke="#E5E5EA" stroke-width="1"/>'
+                    + '<text x="' + X(w) + '" y="' + (H - 8) + '" font-size="11" fill="#8E8E93" text-anchor="middle" font-weight="600">' + w + '</text>';
+            });
+            svg += '<text x="' + (padL - 6) + '" y="' + (Y(maxEx) + 4) + '" font-size="11" fill="#8E8E93" text-anchor="end" font-weight="600">' + maxEx + '</text>'
+                + '<text x="' + (padL - 6) + '" y="' + (Y(0) + 4) + '" font-size="11" fill="#8E8E93" text-anchor="end" font-weight="600">0</text>';
+            svg += '<line x1="' + X(0) + '" y1="' + Y(y0) + '" x2="' + X(8) + '" y2="' + Y(y8) + '" stroke="#FF9500" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 6"/>';
+            wpts.forEach((p, i) => {
+                const jx = ((i * 37) % 13 - 6) * 0.9, jy = ((i * 53) % 11 - 5) * 0.9;
+                svg += '<circle cx="' + (X(p.w) + jx).toFixed(1) + '" cy="' + (Y(p.ex) + jy).toFixed(1) + '" r="5" fill="#5AC8FA" fill-opacity="0.65" stroke="#007AFF" stroke-opacity="0.35"/>';
+            });
+            svg += '</svg>';
+            const verdict = Math.abs(r) < 0.15 ? 'No clear link yet. More water does not seem to mean more exercises, at least so far.'
+                : (r > 0 ? 'Days with more water tend to come with more exercises.' : 'Oddly, more water days come with fewer exercises.');
+            els['stats-habitlink'].innerHTML = svg
+                + '<div class="an-note" style="text-align:center;">Each dot is one day. Across: glasses of water. Up: exercises that day.</div>'
+                + '<div class="an-note" style="text-align:center; font-weight:700; color:#1C1C1E;">' + verdict + '</div>';
+        } else els['stats-habitlink'].innerHTML = anEmpty('Log a few more days with water and this plot will fill in.');
         // Family overlap
         if (a.familyOverlap.length > 0) {
             const colors = ['#007AFF', '#34C759', '#AF52DE'];
-            els['stats-family'].innerHTML = a.familyOverlap.map((o, i) =>
-                '<div class="an-fam-row"><span class="an-avatar" style="background:' + colors[i] + ';">' + escapeHtml(o.name[0]) + '</span>'
+            const heart = s => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="#FF2D55" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>';
+            els['stats-family'].innerHTML = a.familyOverlap.map((o, i) => {
+                const hearts = Math.min(5, 1 + Math.floor(o.shared / 5));
+                let hs = '';
+                for (let k = 0; k < hearts; k++) hs += heart(15 + k * 2);
+                return '<div class="an-fam-row"><span class="an-avatar" style="background:' + colors[i] + ';">' + escapeHtml(o.name[0]) + '</span>'
                 + '<span style="font-weight:800;">' + escapeHtml(o.name) + '</span>'
-                + '<span style="margin-left:auto; font-weight:700; color:#636366;">' + o.shared + ' shared ' + (o.shared === 1 ? 'day' : 'days') + '</span></div>').join('')
+                + '<span style="display:inline-flex; align-items:center; gap:2px; margin-left:8px;">' + hs + '</span>'
+                + '<span style="margin-left:auto; font-weight:700; color:#636366;">' + o.shared + ' shared ' + (o.shared === 1 ? 'day' : 'days') + '</span></div>';
+            }).join('')
                 + (a.familyOverlap[0].timed >= 3
                     ? '<div class="an-note">On shared days with ' + escapeHtml(a.familyOverlap[0].name) + ', you log first '
                       + Math.round(a.familyOverlap[0].userFirst / a.familyOverlap[0].timed * 100) + '% of the time.</div>' : '');
