@@ -456,6 +456,14 @@
         .an-legend-pct { margin-left: auto; font-weight: 800; }
         .an-chips { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 8px 0 2px; }
         .an-chip { background: white; border-radius: 14px; padding: 12px 16px; font-weight: 800; font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; }
+        .hf-wrap { flex: none; width: 92px; }
+        .hf-arm-l { transform-origin: 6px 44px; animation: hfSlapL 1.6s ease-in-out infinite; }
+        .hf-arm-r { transform-origin: 86px 44px; animation: hfSlapR 1.6s ease-in-out infinite; }
+        .hf-spark { transform-origin: 46px 18px; animation: hfSpark 1.6s ease-in-out infinite; }
+        @keyframes hfSlapL { 0%, 100% { transform: rotate(14deg); } 45%, 60% { transform: rotate(0deg); } }
+        @keyframes hfSlapR { 0%, 100% { transform: rotate(-14deg); } 45%, 60% { transform: rotate(0deg); } }
+        @keyframes hfSpark { 0%, 40%, 100% { opacity: 0; transform: scale(0.6); } 50%, 65% { opacity: 1; transform: scale(1.15); } }
+        @media (prefers-reduced-motion: reduce) { .hf-arm-l, .hf-arm-r, .hf-spark { animation: none; } }
         .an-plus { width: 30px; height: 30px; border-radius: 50%; background: #007AFF; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex: none; }
         .an-big { font-size: 40px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
         .an-vs { display: flex; gap: 12px; }
@@ -1220,7 +1228,7 @@
                 <div class="chart-section"><div class="chart-title">Home vs gym</div><div id="stats-homegym"></div></div>
                 <div class="chart-section"><div class="chart-title">Favorite pairing</div><div id="stats-pairing"></div></div>
                 <div class="chart-section"><div class="chart-title">New moves</div><div id="stats-newmoves"></div></div>
-                <div class="chart-section"><div class="chart-title">Water vs workouts</div><div id="stats-habitlink"></div></div>
+                <div class="chart-section"><div class="chart-title">Your water</div><div id="stats-habitlink"></div></div>
                 <div class="chart-section"><div class="chart-title">Family overlap</div><div id="stats-family"></div></div>
                 <div class="chart-section"><div class="chart-title">The comeback</div><div id="stats-comeback"></div></div>
 
@@ -3662,6 +3670,12 @@
         a.habitLink = { hitN: hitN, hitNext: hitNext, missN: missN, missNext: missNext };
         a.waterScatter = mine.map(r => ({ w: r.habits.water || 0, ex: r.exercises.length }));
         const waterDays = mine.filter(r => (r.habits.water || 0) > 0);
+        a.waterSummary = {
+            days: waterDays.length,
+            total: waterDays.reduce((s, r) => s + r.habits.water, 0),
+            avg: waterDays.length ? waterDays.reduce((s, r) => s + r.habits.water, 0) / waterDays.length : 0,
+            goalDays: waterDays.filter(r => r.habits.water >= 8).length
+        };
         a.waterBuckets = [[1, 3, '1-3 glasses'], [4, 5, '4-5 glasses'], [6, 8, '6-8 glasses']].map(b => {
             const days = waterDays.filter(r => r.habits.water >= b[0] && r.habits.water <= b[1]);
             return { label: b[2], n: days.length,
@@ -3816,8 +3830,15 @@
         } else els['stats-homegym'].innerHTML = anEmpty('No location logged yet.');
         // Favorite pairing
         if (a.pairing && a.pairing.count >= 2) {
+            const hf = '<span class="hf-wrap"><svg viewBox="0 0 92 56" style="width:92px; height:auto; display:block;" role="img" aria-label="High five">'
+                + '<g class="hf-spark" stroke="#FF9500" stroke-width="3" stroke-linecap="round"><path d="M46 2v7M32 6l4 6M60 6l-4 6"/></g>'
+                + '<g class="hf-arm-l"><path d="M4 48c12-4 22-12 30-24" stroke="#FF9500" stroke-width="9" stroke-linecap="round" fill="none"/>'
+                + '<path d="M34 24l4-12c.6-2 3.4-2 4 0l1 7 3-6c1-1.8 3.6-.8 3.2 1.2L47 24c-.4 4-3 7-7 7s-6.6-3-6-7z" fill="#FFB340"/></g>'
+                + '<g class="hf-arm-r"><path d="M88 48c-12-4-22-12-30-24" stroke="#007AFF" stroke-width="9" stroke-linecap="round" fill="none"/>'
+                + '<path d="M58 24l-4-12c-.6-2-3.4-2-4 0l-1 7-3-6c-1-1.8-3.6-.8-3.2 1.2L45 24c.4 4 3 7 7 7s6.6-3 6-7z" fill="#64B5F6"/></g>'
+                + '</svg></span>';
             els['stats-pairing'].innerHTML = '<div class="an-chips"><span class="an-chip">' + escapeHtml(a.pairing.first) + '</span>'
-                + '<span class="an-plus">+</span><span class="an-chip">' + escapeHtml(a.pairing.second) + '</span></div>'
+                + hf + '<span class="an-chip">' + escapeHtml(a.pairing.second) + '</span></div>'
                 + '<div class="an-note" style="text-align:center;">Done together ' + a.pairing.count + ' times. A classic combo.</div>';
         } else els['stats-pairing'].innerHTML = anEmpty('Log a few multi-exercise days and your go-to combo will show up here.');
         // New moves
@@ -3845,21 +3866,18 @@
             els['stats-newmoves'].innerHTML = '<div class="an-flex"><span class="an-big">' + a.newMoves.length + '</span>'
                 + '<span style="font-weight:700; color:#636366; font-size:14px;">new in ' + a.newMovesYear + ', and when you first tried each</span></div>' + svg;
         } else els['stats-newmoves'].innerHTML = anEmpty('No new exercises tried in ' + a.newMovesYear + ' yet.');
-        // Water: average exercises by glasses, plus water over time.
+        // Water on its own: summary plus monthly average line.
         // Days with no water logged are left out, they would mislead.
-        const buckets = (a.waterBuckets || []).filter(b => b.n > 0);
-        if (buckets.length >= 2) {
-            const maxAvg = Math.max.apply(null, buckets.map(b => b.avgEx).concat([1]));
-            let html = buckets.map(b =>
-                '<div style="display:flex; align-items:center; gap:10px; margin:8px 0;">'
-                + '<span style="width:82px; font-size:13px; font-weight:700; color:#636366;">' + b.label + '</span>'
-                + '<span style="flex:1; height:16px; background:#F2F2F7; border-radius:99px; overflow:hidden;">'
-                + '<span style="display:block; height:100%; width:' + Math.round(b.avgEx / maxAvg * 100) + '%; background:#5AC8FA; border-radius:99px;"></span></span>'
-                + '<span style="width:86px; font-size:13px; font-weight:800;">' + b.avgEx.toFixed(1) + ' exercises</span></div>').join('')
-                + '<div class="an-note">Average exercises on days you logged that much water. Days with no water logged are left out.</div>';
+        const ws = a.waterSummary || { days: 0, total: 0, avg: 0, goalDays: 0 };
+        if (ws.days >= 5) {
+            let html = '<div class="an-flex" style="justify-content:space-around; text-align:center;">'
+                + '<span><span class="an-big" style="color:#007AFF;">' + ws.avg.toFixed(1) + '</span><br><span style="font-size:12px; font-weight:700; color:#8E8E93;">avg glasses a day</span></span>'
+                + '<span><span class="an-big" style="color:#007AFF;">' + ws.goalDays + '</span><br><span style="font-size:12px; font-weight:700; color:#8E8E93;">days at the goal of 8</span></span>'
+                + '<span><span class="an-big" style="color:#007AFF;">' + ws.total + '</span><br><span style="font-size:12px; font-weight:700; color:#8E8E93;">glasses in total</span></span>'
+                + '</div>';
             const wm = (a.waterMonthly || []).filter(m => m.avg !== null);
             if (wm.length >= 3) {
-                const W = 330, H = 96, padL = 24, padB = 20, padT = 12, padR = 10;
+                const W = 330, H = 110, padL = 24, padB = 20, padT = 12, padR = 10;
                 const X = i => padL + i / (a.waterMonthly.length - 1) * (W - padL - padR);
                 const Y = v => H - padB - (v / 8) * (H - padB - padT);
                 let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:auto; display:block; margin-top:14px;" role="img" aria-label="Average glasses of water by month">';
