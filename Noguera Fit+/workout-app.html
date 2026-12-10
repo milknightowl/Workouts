@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NogueraFit - Claude Test</title>
+    <title>NogueraFit</title>
     
     <link rel="apple-touch-icon" href="images/icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="images/icon.png">
     <link rel="icon" type="image/png" sizes="16x16" href="images/icon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#F2F2F7">
+    <meta name="apple-mobile-web-app-title" content="NogueraFit">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="description" content="NogueraFit, the family workout tracker.">
     <meta property="og:title" content="NogueraFit">
@@ -540,6 +541,19 @@
         .w-btn { margin-top: 26px; background: white; color: #1C1C1E; border: none; padding: 15px 26px; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; }
         .w-btn.ghost { background: rgba(255,255,255,0.18); color: white; margin-top: 12px; }
         .w-msg { font-size: 18px; font-weight: 700; line-height: 1.5; max-width: 300px; }
+
+        /* --- V4.5: WRAPPED SHARE GATE --- */
+        .wrapped-gate { position: fixed; inset: 0; z-index: 20000; background: linear-gradient(150deg, #AF52DE, #FF9500); color: white; display: none; align-items: center; justify-content: center; text-align: center; padding: 32px 26px; }
+        .wrapped-gate .wg-inner { max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+        .wg-kicker { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.6px; opacity: 0.85; margin-bottom: 14px; }
+        .wg-title { font-size: 34px; font-weight: 900; line-height: 1.15; letter-spacing: -0.8px; }
+        .wg-sub { font-size: 15px; font-weight: 600; opacity: 0.9; margin-top: 12px; }
+        .wg-btn { margin-top: 30px; background: white; color: #1C1C1E; border: none; padding: 15px 28px; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .wg-btn:disabled { opacity: 0.55; cursor: default; }
+        .wg-note { font-size: 13px; font-weight: 600; opacity: 0.85; margin-top: 14px; min-height: 18px; }
+        body.wrapped-gate-active .top-nav, body.wrapped-gate-active .app-content, body.wrapped-gate-active #onboarding-screen, body.wrapped-gate-active #welcome-splash { visibility: hidden; }
+        .w-style-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+        .w-style-btn { background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.45); padding: 10px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
         /* --- V4.2: CHALLENGE CARD + SETUP SHEET --- */
         .challenge-card { padding: 16px 18px; margin-bottom: 15px; }
         .challenge-head { display: flex; align-items: center; gap: 8px; }
@@ -750,6 +764,33 @@
     </style>
 </head>
 <body>
+
+    <!-- V4.5: WRAPPED SHARE GATE (shown before the app when ?wrapped= is present) -->
+    <div id="wrapped-gate" class="wrapped-gate" style="display:none;" role="dialog" aria-modal="true" aria-label="NogueraFit Wrapped">
+        <div class="wg-inner">
+            <div class="wg-kicker">NogueraFit</div>
+            <div class="wg-title" id="wg-title">You're seeing 2026 NogueraFit Wrapped</div>
+            <div class="wg-sub">or should I say NogueWrapped</div>
+            <button type="button" class="wg-btn" id="wg-btn" disabled onclick="wrappedGateContinue()">Loading...</button>
+            <div class="wg-note" id="wg-note"></div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        try {
+            var wp = new URLSearchParams(window.location.search).get('wrapped');
+            if (wp && wp.trim()) {
+                var g = document.getElementById('wrapped-gate');
+                if (g) {
+                    g.style.display = 'flex';
+                    var t = document.getElementById('wg-title');
+                    if (t) t.textContent = "You're seeing " + wp.trim() + "'s " + new Date().getFullYear() + " NogueraFit Wrapped";
+                    if (document.body) document.body.classList.add('wrapped-gate-active');
+                }
+            }
+        } catch (e) {}
+    })();
+    </script>
 
     <!-- ONBOARDING SCREEN (shown when no user selected) -->
     <div id="onboarding-screen" style="display:none;">
@@ -1238,7 +1279,7 @@
     <!-- V4: WRAPPED FULL-SCREEN STORY PLAYER -->
     <div id="wrapped-overlay" class="wrapped-overlay" role="dialog" aria-modal="true" aria-label="Your NogueraFit Wrapped">
         <div class="w-progress" id="w-progress"></div>
-        <div class="w-brand">NogueraFit</div>
+        <div class="w-brand" id="w-brand">2026 NogueraFit Wrapped</div>
         <button class="w-close" onclick="closeWrapped()" aria-label="Close Wrapped"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <div class="w-stage" id="w-stage"></div>
     </div>
@@ -3612,6 +3653,11 @@
     /* --- Wrapped year: the year of the history being wrapped --- */
     let wrappedDataYear = null;
     function wrappedYear() { return wrappedDataYear || new Date().getFullYear(); }
+    /* V4.5: top corner of the Wrapped player reads "<year> NogueraFit Wrapped". */
+    function updateWrappedBrand() {
+        const b = document.getElementById('w-brand');
+        if (b) b.textContent = wrappedYear() + ' NogueraFit Wrapped';
+    }
     function setWrappedYearFromRows(rows) {
         let max = 0;
         (rows || []).forEach(row => {
@@ -3622,6 +3668,7 @@
             wrappedDataYear = max;
             const el = document.getElementById('wrapped-year-num');
             if (el) el.innerText = max;
+            updateWrappedBrand();
         }
     }
 
@@ -3755,9 +3802,13 @@
         slides.push(wSlide(slides.length, 'shapes', 'gift', 'NogueraFit',
             wBigText('Your NogueraFit<br>' + wrappedYear() + ' Wrapped'),
             name + ', here is your year in workouts, habits and streaks. Tap to start.'));
+        const wYearNum = wrappedYear();
+        const wDaysInYear = ((wYearNum % 4 === 0 && wYearNum % 100 !== 0) || wYearNum % 400 === 0) ? 366 : 365;
+        const wPctRaw = (u.activeDays / wDaysInYear) * 100;
+        const wPctText = wPctRaw >= 1 ? String(Math.round(wPctRaw)) : wPctRaw.toFixed(1);
         slides.push(wSlide(slides.length, 'rings', 'calendar', 'You showed up',
             wBigCount(u.activeDays, u.activeDays === 1 ? 'day' : 'days'),
-            'Active days, from ' + escapeHtml(wFmtDate(u.firstDate)) + ' to ' + escapeHtml(wFmtDate(u.lastDate)) + '.'));
+            'Active days, from ' + escapeHtml(wFmtDate(u.firstDate)) + ' to ' + escapeHtml(wFmtDate(u.lastDate)) + '. That is ' + wPctText + '% of ' + wYearNum + '.'));
         slides.push(wSlide(slides.length, 'flame', 'flame', 'Longest streak',
             wBigCount(u.longestStreak, u.longestStreak === 1 ? 'day' : 'days'),
             'Consistency beats intensity.'));
@@ -3772,17 +3823,26 @@
                     + runners.map(r => '<div class="w-mention-row"><span>' + escapeHtml(r.name) + '</span><b>' + r.count + 'x</b></div>').join('')
                     + '</div>';
             }
+            let topLabel = 'Your most-done exercise, logged ' + u.topExercise.count + ' times.';
+            if (u.topExercise.count >= 10) topLabel += ' You and ' + escapeHtml(u.topExercise.name) + ' are basically in a relationship now.';
             slides.push(wSlide(slides.length, 'star', 'star', 'Top exercise',
                 wBigText(escapeHtml(u.topExercise.name)),
-                'Your most-done exercise, logged ' + u.topExercise.count + ' times.',
+                topLabel,
                 mentions));
         }
         if (u.bestHabit) {
             const chip = (icn, val) => '<div class="w-habit-chip">' + icon(icn, 20) + '<span>' + val + '</span></div>';
             const habitColor = W_HABIT_COLORS[u.bestHabit.key] || '#34C759';
+            let habitLabel = 'Your strongest habit, with ' + u.bestHabit.total + ' total.';
+            if (u.habitTotals && u.habitTotals.water > 0) {
+                const galRaw = u.habitTotals.water / 16;
+                const galText = galRaw < 10 ? String(parseFloat(galRaw.toFixed(1))) : String(Math.round(galRaw));
+                const bottleCount = Math.round(u.habitTotals.water / 2);
+                habitLabel += ' That is ' + galText + (galRaw === 1 ? ' gallon' : ' gallons') + ' of water, about ' + bottleCount + (bottleCount === 1 ? ' water bottle.' : ' water bottles.');
+            }
             slides.push(wSlide(slides.length, 'glow', 'brain', 'Strongest habit',
                 wBigText(escapeHtml(u.bestHabit.label)),
-                'Your strongest habit, with ' + u.bestHabit.total + ' total.',
+                habitLabel,
                 '<div class="w-habit-row">' + chip('droplet', u.habitTotals.water) + chip('leaf', u.habitTotals.veggies) + chip('apple', u.habitTotals.fruits) + chip('snack', u.habitTotals.snacks) + '</div>',
                 [habitColor, wShade(habitColor, 0.62)]));
         }
@@ -3802,6 +3862,21 @@
                 + row('target', 'Most varied', escapeHtml(f.mostVaried.name) + ' (' + f.mostVaried.value + ' movements)')
                 + row('dumbbell', 'Total Family', f.totalExercises + ' exercises, ' + f.activeDays + ' active days')));
         }
+        /* V4.5: cardio comparison slide, only when cardio was logged. */
+        if (u.cardioMinutes > 0) {
+            const cardioHoursRaw = u.cardioMinutes / 60;
+            const cardioHoursText = cardioHoursRaw < 10 ? String(parseFloat(cardioHoursRaw.toFixed(1))) : String(Math.round(cardioHoursRaw));
+            const cardioMilesRaw = u.cardioMinutes / 10;
+            const cardioMilesText = cardioMilesRaw < 10 ? String(parseFloat(cardioMilesRaw.toFixed(1))) : String(Math.round(cardioMilesRaw));
+            const landmarks = [[5600, 'across the US and back'], [2800, 'across the US'], [944, 'from DC to Orlando'], [100, '100 miles'], [50, '50 miles'], [10, 'across Montgomery County']];
+            let landmarkLine = '';
+            for (let li = 0; li < landmarks.length; li++) {
+                if (cardioMilesRaw >= landmarks[li][0]) { landmarkLine = ' That is like going ' + landmarks[li][1] + '.'; break; }
+            }
+            slides.push(wSlide(slides.length, 'field', 'clock', 'Your cardio',
+                wBigText(cardioMilesText + ' miles'),
+                'From ' + u.cardioMinutes + ' minutes of cardio (' + cardioHoursText + ' hours), at a 10 minute mile pace.' + landmarkLine));
+        }
         /* V4.4: cardio is the closing slide. It is live now, so the old
            Coming in 2027 teaser copy is replaced with the launch copy. */
         slides.push(wSlide(slides.length, 'field', 'clock', 'New in NogueraFit',
@@ -3811,6 +3886,10 @@
             wBigText('Share it with the family'),
             'Send your Wrapped to the family group chat.',
             '<button class="w-btn" onclick="shareWrapped()">' + icon('share', 19) + ' Share my Wrapped</button>'
+            + '<div class="w-style-row"><span style="width:100%; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; opacity:0.85;">Pick a cover style</span>'
+            + '<button type="button" class="w-style-btn" onclick="shareWrappedWithStyle(\'funny\')">Funny cover</button>'
+            + '<button type="button" class="w-style-btn" onclick="shareWrappedWithStyle(\'aesthetic\')">Aesthetic cover</button>'
+            + '<button type="button" class="w-style-btn" onclick="shareWrappedWithStyle(\'realistic\')">Realistic cover</button></div>'
             + '<button class="w-btn ghost" onclick="downloadWrappedCover()">Save cover image</button>'));
         return slides;
     }
@@ -3916,6 +3995,7 @@
 
     async function openWrapped(prefetchedRows) {
         if (!currentUser) { openUserModal(); return; }
+        updateWrappedBrand();
         const overlay = document.getElementById('wrapped-overlay');
         wOpen = true;
         overlay.classList.add('open');
@@ -3951,7 +4031,65 @@
         if (currentPage === 'stats') updateStatsView();
     }
 
+    /* --- V4.5: WRAPPED SHARE GATE ---
+       A ?wrapped=Name link lands on the gate, not the home page. The gate
+       is shown by the inline script right after its div (before load) and
+       again here. History loads behind it. The button enables only when
+       the Wrapped data is ready, and clicking it opens the player with
+       the already fetched rows. */
+    let wrappedGateRows = null;
+    let wrappedGateName = null;
+    let wrappedGateReady = false;
+    let wrappedGateFailed = false;
+
+    function showWrappedGate(name) {
+        const g = document.getElementById('wrapped-gate');
+        if (!g) return;
+        g.style.display = 'flex';
+        if (document.body) document.body.classList.add('wrapped-gate-active');
+        const t = document.getElementById('wg-title');
+        if (t && name) t.textContent = "You're seeing " + name + "'s " + wrappedYear() + " NogueraFit Wrapped";
+        const btn = document.getElementById('wg-btn');
+        if (btn) { btn.disabled = true; btn.textContent = 'Loading...'; }
+    }
+    function wrappedGateSetReady(name, rows) {
+        wrappedGateName = name;
+        wrappedGateRows = Array.isArray(rows) ? rows : null;
+        wrappedGateReady = true;
+        wrappedGateFailed = false;
+        const t = document.getElementById('wg-title');
+        if (t) t.textContent = "You're seeing " + name + "'s " + wrappedYear() + " NogueraFit Wrapped";
+        const btn = document.getElementById('wg-btn');
+        if (btn) { btn.disabled = false; btn.textContent = 'Click to continue'; }
+    }
+    function wrappedGateSetFailed() {
+        wrappedGateReady = false;
+        wrappedGateFailed = true;
+        const t = document.getElementById('wg-title');
+        if (t) t.textContent = 'This Wrapped could not be found';
+        const note = document.getElementById('wg-note');
+        if (note) note.textContent = 'The link may be off, or the history could not load.';
+        const btn = document.getElementById('wg-btn');
+        if (btn) { btn.disabled = false; btn.textContent = 'Open NogueraFit'; }
+    }
+    function hideWrappedGate() {
+        const g = document.getElementById('wrapped-gate');
+        if (g) g.style.display = 'none';
+        if (document.body) document.body.classList.remove('wrapped-gate-active');
+    }
+    function wrappedGateContinue() {
+        if (wrappedGateFailed) {
+            hideWrappedGate();
+            startNormalApp();
+            return;
+        }
+        if (!wrappedGateReady) return;
+        hideWrappedGate();
+        openWrapped(wrappedGateRows || undefined);
+    }
+
     async function handleWrappedLink(rawName) {
+        showWrappedGate(rawName);
         try {
             const res = await fetch(API_URL + "?action=history");
             if (!res.ok) throw new Error('history HTTP ' + res.status);
@@ -3966,13 +4104,14 @@
                 const fam = FAMILY_NAMES.find(n => n.toLowerCase() === wanted);
                 if (fam) canonical = fam;
             }
-            if (!canonical) { startNormalApp(); return; }
+            if (!canonical) { wrappedGateSetFailed(); return; }
             currentUser = canonical;
             setHeaderUser(canonical);
             setNamePill(canonical);
             initHabits();
             saveState();
-            openWrapped(rows);
+            setWrappedYearFromRows(rows);
+            wrappedGateSetReady(canonical, rows);
         } catch (e) {
             console.error('Wrapped link failed', e);
             const fam = FAMILY_NAMES.find(n => n.toLowerCase() === String(rawName).toLowerCase());
@@ -3981,17 +4120,36 @@
                 setHeaderUser(fam);
                 setNamePill(fam);
                 initHabits();
-                openWrapped();
+                saveState();
+                wrappedGateSetReady(fam, null);
             } else {
-                startNormalApp();
+                wrappedGateSetFailed();
             }
         }
     }
 
     /* --- Wrapped sharing (V4) --- */
-    function wrappedUrlFor(name) {
+    /* V4.5: rich link pages live in wrapped/<slug>-<style>.html and carry
+       their own og tags and cover art. Only members with a generated page
+       use them for now; everyone else keeps the ?wrapped= link, which
+       still works and lands on the gate above. Default style: aesthetic. */
+    const WRAPPED_RICH_NAMES = ['Mami', 'Papi', 'Ceci', 'Caro'];
+    let wrappedShareStyle = 'aesthetic';
+    function wrappedSlug(name) {
+        return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    }
+    function wrappedUrlFor(name, style) {
+        const s = ['funny', 'aesthetic', 'realistic'].indexOf(style) >= 0 ? style : 'aesthetic';
         const base = window.location.href.split('?')[0].split('#')[0];
-        return base + '?wrapped=' + encodeURIComponent(name);
+        if (WRAPPED_RICH_NAMES.indexOf(name) < 0) {
+            return base + '?wrapped=' + encodeURIComponent(name);
+        }
+        const dir = base.substring(0, base.lastIndexOf('/') + 1);
+        return dir + 'wrapped/' + wrappedSlug(name) + '-' + s + '.html';
+    }
+    function shareWrappedWithStyle(style) {
+        wrappedShareStyle = ['funny', 'aesthetic', 'realistic'].indexOf(style) >= 0 ? style : 'aesthetic';
+        shareWrapped(wrappedShareStyle);
     }
     function wrappedShareText() {
         if (!wrappedCache || !wrappedCache.user || !currentUser) return '';
@@ -4052,10 +4210,10 @@
         } catch (e) { console.error('Cover download failed', e); }
     }
 
-    async function shareWrapped() {
+    async function shareWrapped(style) {
         if (!wrappedCache || !wrappedCache.user) return;
         const text = wrappedShareText();
-        const url = wrappedUrlFor(currentUser);
+        const url = wrappedUrlFor(currentUser, style || wrappedShareStyle);
         try {
             const blob = await buildWrappedCover();
             if (blob && navigator.canShare) {
