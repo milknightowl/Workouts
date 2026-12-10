@@ -554,12 +554,22 @@
         body.wrapped-gate-active .top-nav, body.wrapped-gate-active .app-content, body.wrapped-gate-active #onboarding-screen, body.wrapped-gate-active #welcome-splash { visibility: hidden; }
         .w-style-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
         .w-style-btn { background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.45); padding: 10px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
-        .w-cover-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; max-height: 300px; overflow-y: auto; width: 100%; padding: 2px; }
-        .w-cover-cell { position: relative; border: 3px solid transparent; border-radius: 12px; overflow: hidden; padding: 0; cursor: pointer; background: none; aspect-ratio: 1.2; }
+        .w-cover-open { display: flex; align-items: center; gap: 12px; margin-top: 12px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 10px 14px 10px 10px; cursor: pointer; color: white; font-family: inherit; max-width: 320px; width: 100%; }
+        .w-cover-open img { width: 84px; height: 44px; object-fit: cover; border-radius: 8px; display: block; }
+        .w-cover-open .w-cover-name { font-size: 14px; font-weight: 800; text-align: left; flex: 1; }
+        .w-cover-change { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; }
+        .w-cover-overlay { position: absolute; inset: 0; z-index: 60; background: linear-gradient(165deg, #14101d, #2a2140); color: white; display: none; flex-direction: column; }
+        .w-cover-overlay.open { display: flex; }
+        .w-cover-head { display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top)) 18px 12px; }
+        .w-cover-title { font-size: 20px; font-weight: 900; letter-spacing: -0.4px; }
+        .w-cover-done { background: white; color: #1C1C1E; border: none; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .w-cover-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 6px 16px calc(24px + env(safe-area-inset-bottom)); }
+        .w-cover-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .w-cover-cell { position: relative; border: 3px solid transparent; border-radius: 14px; overflow: hidden; padding: 0; cursor: pointer; background: none; aspect-ratio: 1.91; width: 100%; }
         .w-cover-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .w-cover-cell.sel { border-color: #FFD60A; }
-        .w-cover-rec { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.62); color: #FFD60A; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; padding: 3px 2px; text-align: center; }
-        .w-cover-name { margin-top: 10px; font-size: 13px; font-weight: 700; opacity: 0.92; }
+        .w-cover-rec { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.62); color: #FFD60A; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 2px; text-align: center; }
+        .w-cover-cellname { position: absolute; left: 0; right: 0; top: 0; background: linear-gradient(rgba(0,0,0,0.55), transparent); color: white; font-size: 11px; font-weight: 700; padding: 6px 8px 14px; text-align: left; }
 
         /* --- V4.2: CHALLENGE CARD + SETUP SHEET --- */
         .challenge-card { padding: 16px 18px; margin-bottom: 15px; }
@@ -1289,6 +1299,13 @@
         <div class="w-brand" id="w-brand">2026 NogueraFit Wrapped</div>
         <button class="w-close" onclick="closeWrapped()" aria-label="Close Wrapped"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <div class="w-stage" id="w-stage"></div>
+        <div class="w-cover-overlay" id="w-cover-overlay" role="dialog" aria-modal="true" aria-label="Choose your cover">
+            <div class="w-cover-head">
+                <div class="w-cover-title">Choose your cover</div>
+                <button type="button" class="w-cover-done" onclick="closeCoverCatalogue(event)">Done</button>
+            </div>
+            <div class="w-cover-scroll" id="w-cover-scroll"><div class="w-cover-grid" id="w-cover-grid"></div></div>
+        </div>
     </div>
 
 <audio id="success-sound" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3" preload="auto"></audio>
@@ -4178,31 +4195,45 @@
     function recommendedCoverFor(name) {
         return WRAPPED_COVER_REC[name] || 'plate';
     }
+    function wrappedPicLabel(id) {
+        const p = WRAPPED_COVER_PICS.find(x => x.id === id);
+        return p ? p.label : '';
+    }
+    function wrappedPicThumb(id) {
+        const p = WRAPPED_COVER_PICS.find(x => x.id === id);
+        return p ? p.thumb : '';
+    }
     function coverCatalogueHtml() {
         if (wrappedCoverUser !== currentUser) {
             wrappedCoverUser = currentUser;
             wrappedCoverPic = recommendedCoverFor(currentUser);
         }
+        return '<div style="width:100%; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; opacity:0.85; margin-top:16px;">Your cover</div>'
+            + '<button type="button" class="w-cover-open" onclick="openCoverCatalogue(event)"><img id="w-cover-preview" src="' + wrappedPicThumb(wrappedCoverPic) + '" alt=""><span class="w-cover-name" id="w-cover-name">' + wrappedPicLabel(wrappedCoverPic) + '</span><span class="w-cover-change">Change</span></button>';
+    }
+    function openCoverCatalogue(e) {
+        if (e) e.stopPropagation();
         const rec = recommendedCoverFor(currentUser);
-        let selLabel = '';
         let cells = '';
         for (let i = 0; i < WRAPPED_COVER_PICS.length; i++) {
             const p = WRAPPED_COVER_PICS[i];
-            if (p.id === wrappedCoverPic) selLabel = p.label;
-            cells += '<button type="button" class="w-cover-cell' + (p.id === wrappedCoverPic ? ' sel' : '') + '" data-pic="' + p.id + '" onclick="selectWrappedCover(\'' + p.id + '\')" aria-label="' + p.label + '"><img src="' + p.thumb + '" alt="" loading="lazy">' + (p.id === rec ? '<span class="w-cover-rec">Recommended</span>' : '') + '</button>';
+            cells += '<button type="button" class="w-cover-cell' + (p.id === wrappedCoverPic ? ' sel' : '') + '" data-pic="' + p.id + '" onclick="selectWrappedCover(\'' + p.id + '\')" aria-label="' + p.label + '"><img src="' + p.thumb + '" alt="" loading="lazy"><span class="w-cover-cellname">' + p.label + '</span>' + (p.id === rec ? '<span class="w-cover-rec">Recommended</span>' : '') + '</button>';
         }
-        return '<div style="width:100%; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; opacity:0.85; margin-top:16px;">Choose your cover</div>'
-            + '<div class="w-cover-grid">' + cells + '</div>'
-            + '<div class="w-cover-name" id="w-cover-name">Cover: ' + selLabel + '</div>';
+        document.getElementById('w-cover-grid').innerHTML = cells;
+        document.getElementById('w-cover-scroll').scrollTop = 0;
+        document.getElementById('w-cover-overlay').classList.add('open');
+    }
+    function closeCoverCatalogue(e) {
+        if (e) e.stopPropagation();
+        document.getElementById('w-cover-overlay').classList.remove('open');
     }
     function selectWrappedCover(pic) {
         wrappedCoverPic = pic;
-        document.querySelectorAll('.w-cover-cell').forEach(c => {
-            c.classList.toggle('sel', c.getAttribute('data-pic') === pic);
-        });
-        const p = WRAPPED_COVER_PICS.find(x => x.id === pic);
+        const img = document.getElementById('w-cover-preview');
+        if (img) img.src = wrappedPicThumb(pic);
         const el = document.getElementById('w-cover-name');
-        if (el && p) el.textContent = 'Cover: ' + p.label;
+        if (el) el.textContent = wrappedPicLabel(pic);
+        closeCoverCatalogue();
     }
     function wrappedCoverImageUrl(name, pic) {
         const base = window.location.href.split('?')[0].split('#')[0];
