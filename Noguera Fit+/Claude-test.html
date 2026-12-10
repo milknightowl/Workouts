@@ -335,6 +335,12 @@
         .loc-chip, .cat-chip, .focus-chip { padding: 10px 16px; border: none; background: white; border-radius: 20px; font-weight: 600; font-size: 14px; white-space: nowrap; color: #8E8E93; cursor: pointer; border: 1px solid transparent; transition: 0.1s; }
         .loc-chip.active, .cat-chip.active, .focus-chip.active { background: var(--ios-blue); color: white; box-shadow: 0 4px 12px rgba(0,122,255,0.3); }
         .select-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; }
+        #modal-batch .modal-content, #modal-past-edit .modal-content { height: 94dvh !important; }
+        .picker-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-height: 0; padding-bottom: 8px; }
+        .picker-scroll .select-list { overflow: visible; flex: none; }
+        .add-bar { display: flex; align-items: center; gap: 12px; flex-shrink: 0; padding-top: 10px; }
+        .add-bar .btn-confirm-add, .add-bar .btn-sync { flex: 1; margin-top: 0; width: auto; }
+        .custom-cta { background: none; border: none; color: var(--ios-blue); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; padding: 8px 2px; text-align: left; flex: none; max-width: 38%; line-height: 1.25; }
         .select-item { background: white; padding: 10px 20px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.1s; min-height: 80px; }
         .select-item.selected { background: #E3F2FD; border: 1px solid var(--ios-blue); }
         .select-left { display: flex; align-items: center; gap: 15px; flex: 1; }
@@ -1164,6 +1170,7 @@
             <div class="modal-header"><div class="modal-title">Add Exercises</div><button class="btn-close" onclick="closeModal('modal-batch')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
             <div style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
                 <input type="search" id="ex-search" class="search-bar" style="margin-top:0;" placeholder="Search exercises..." oninput="refreshExerciseList()">
+                <div class="picker-scroll">
                 <div class="filter-section-title"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#FF9500;"><path d="M13 2.5L4.8 13.5h6L9.6 21.5 19 10.5h-6.2L13 2.5z"/></svg> Quick Cardio</div>
                 <div class="filter-scroll">
                     <button id="cardio-high-btn" class="loc-chip label-with-icon" onclick="selectCardioIntensity('high', this)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#FF3B30;"><path d="M12 2.8c.9 3.2-1.6 4.8-2.9 6.2C8 10.2 7.4 11.6 7.4 13.6a4.9 4.9 0 0 0 9.8 0c0-1.6-.5-3-1.4-4.2-.5 1-1.2 1.8-2.2 2.3.6-3 .3-6-1.6-8.9z"/></svg> High intensity · soccer, running</button>
@@ -1188,11 +1195,12 @@
                     <button id="mloc-gym" class="seg-opt loc-chip" onclick="setModalLoc('gym')">Gym / Studio</button>
                 </div>
                 <div id="batch-list" class="select-list"></div>
-                <div class="custom-exercise-row" style="flex-shrink:0;">
-                    <input class="custom-exercise-input" id="custom-exercise-input" type="text" placeholder="Can't find it? Add a custom exercise..." maxlength="60" onkeydown="if(event.key==='Enter')addCustomExercise()">
+                </div>
+                <div class="custom-exercise-row" id="custom-exercise-row" style="display:none; flex-shrink:0;">
+                    <input class="custom-exercise-input" id="custom-exercise-input" type="text" placeholder="Name your exercise..." maxlength="60" onkeydown="if(event.key==='Enter')addCustomExercise()">
                     <button class="custom-add-btn" onclick="addCustomExercise()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
                 </div>
-                <button class="btn-confirm-add" id="btn-confirm-add-label" onclick="confirmBatchAdd()">Add Selected</button>
+                <div class="add-bar"><button type="button" class="custom-cta" onclick="toggleCustomExerciseRow()">Can't find it? Add your own</button><button class="btn-confirm-add" id="btn-confirm-add-label" onclick="confirmBatchAdd()">Add Selected</button></div>
             </div>
         </div>
     </div>
@@ -1289,20 +1297,22 @@
     <div id="modal-past-edit" class="modal-overlay" onclick="closePastEditSheet(true)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header"><div class="modal-title">Edit past day</div><button class="btn-close" onclick="closePastEditSheet(true)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+            <div class="picker-scroll">
             <div id="pe-date-label" style="font-size:14px; font-weight:700; color:var(--ios-blue); margin-bottom:6px;"></div>
             <div style="font-size:13px; color:#8E8E93; font-weight:600; margin-bottom:14px;">Fix this day here. Changes save to this day only. Past days can only be edited within the last 10 days.</div>
             <div class="history-title">Exercises</div>
-            <div id="pe-list" style="overflow-y:auto; max-height:20vh; min-height:44px;"></div>
+            <div id="pe-list" style="min-height:44px;"></div>
             <div class="history-title" style="margin-top:10px;">Habits</div>
             <div id="pe-habits-edit"></div>
             <div class="filter-section-title">Add exercises</div>
             <input class="custom-exercise-input" id="pe-search" type="text" placeholder="Search exercises..." oninput="refreshPastEditPicker()" style="margin-bottom:8px;">
-            <div id="pe-batch-list" style="overflow-y:auto; flex:1; min-height:110px;"></div>
-            <button class="btn-sync" id="pe-add-btn" style="margin-top:8px;" onclick="addPastEditExercise()">Add Selected</button>
-            <div class="custom-exercise-row">
-                <input class="custom-exercise-input" id="pe-custom-input" type="text" placeholder="Or type a custom exercise..." maxlength="60" onkeydown="if(event.key==='Enter')addPastEditCustom()">
+            <div id="pe-batch-list"></div>
+            </div>
+            <div class="custom-exercise-row" id="pe-custom-row" style="display:none; flex-shrink:0;">
+                <input class="custom-exercise-input" id="pe-custom-input" type="text" placeholder="Name your exercise..." maxlength="60" onkeydown="if(event.key==='Enter')addPastEditCustom()">
                 <button class="custom-add-btn" onclick="addPastEditCustom()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>
+            <div class="add-bar"><button type="button" class="custom-cta" onclick="togglePastCustomRow()">Can't find it? Add your own</button><button class="btn-sync" id="pe-add-btn" onclick="addPastEditExercise()">Add Selected</button></div>
             <button class="pe-clear-btn" onclick="clearPastEditAll()">Clear all entries for this day</button>
             <button class="btn-confirm-add" onclick="savePastEditSheet()">Save changes</button>
             <button class="btn-sync" onclick="closePastEditSheet(true)">Cancel</button>
@@ -2249,6 +2259,8 @@
         const searchInp = document.getElementById('ex-search');
         if (searchInp) searchInp.value = '';
         resetCardioPicker();
+        const crow = document.getElementById('custom-exercise-row');
+        if (crow) crow.style.display = 'none';
         updateConfirmLabel();
         refreshExerciseList();
         loadFavoritesFromHistory();
@@ -2395,6 +2407,20 @@
         closeModal('modal-batch');
     }
 
+    function toggleCustomExerciseRow() {
+        const row = document.getElementById('custom-exercise-row');
+        if (!row) return;
+        const show = row.style.display === 'none';
+        row.style.display = show ? 'flex' : 'none';
+        if (show) document.getElementById('custom-exercise-input').focus();
+    }
+    function togglePastCustomRow() {
+        const row = document.getElementById('pe-custom-row');
+        if (!row) return;
+        const show = row.style.display === 'none';
+        row.style.display = show ? 'flex' : 'none';
+        if (show) document.getElementById('pe-custom-input').focus();
+    }
     function addCustomExercise() {
         const inp = document.getElementById('custom-exercise-input');
         const name = inp.value.trim();
@@ -2415,6 +2441,7 @@
     let pendingCardioIntensity = null;
 
     function selectCardioIntensity(intensity, btn) {
+        if (pendingCardioIntensity === intensity) { resetCardioPicker(); return; }
         pendingCardioIntensity = intensity;
         ['cardio-high-btn', 'cardio-low-btn'].forEach(id => {
             const b = document.getElementById(id);
@@ -2980,6 +3007,8 @@
         selectedBatch.clear();
         const searchInp = document.getElementById('pe-search');
         if (searchInp) searchInp.value = '';
+        const peRow = document.getElementById('pe-custom-row');
+        if (peRow) peRow.style.display = 'none';
         document.getElementById('pe-date-label').innerText = new Date(viewingDateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
         renderPastEditList();
         renderPastEditHabits();
